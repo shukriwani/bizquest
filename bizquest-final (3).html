@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>BizQuest – Islamic Business Board Game</title>
+
+<style>
+:root {
+  --bg:#F0F4F8; --surf:#FFFFFF; --surf2:#E8EDF3;
+  --bdr:rgba(0,0,0,0.10); --bdr2:rgba(0,0,0,0.18);
+  --txt:#1A202C; --txt2:#4A5568; --txt3:#718096;
+  --z1:#1D6FA4; --z1d:#DBEAFE;
+  --z2:#166534; --z2d:#DCFCE7;
+  --z3:#92400E; --z3d:#FEF3C7;
+  --z4:#991B1B; --z4d:#FEE2E2;
+  --t1:#1D6FA4; --t2:#166534; --t3:#92400E; --t4:#86198F;
+  --t1d:#DBEAFE; --t2d:#DCFCE7;
+  --t3d:#FEF3C7; --t4d:#FAE8FF;
+  --r:10px; --rl:14px; --rxl:18px;
+  --fd:Arial,Helvetica,sans-serif; --fb:Arial,Helvetica,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--txt);overflow:hidden;-webkit-tap-highlight-color:transparent}
+#app{width:100%;max-width:480px;min-height:100dvh;margin:0 auto;position:relative;overflow:hidden}
+
+/* ── SCREENS ── */
+.screen{display:none;position:absolute;inset:0;flex-direction:column;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.screen.active{display:flex}
+.scr-body{flex:1;padding:1rem 1rem 2rem;overflow-y:auto}
+.center-body{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1rem}
+
+/* ── TOP BAR ── */
+.top-bar{display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;border-bottom:2px solid var(--bdr2);background:#1D6FA4;flex-shrink:0}
+.top-title{font-family:Arial,Helvetica,sans-serif;font-weight:700;font-size:16px;color:#FFFFFF}
+
+/* ── BUTTONS ── */
+.btn-p{display:block;width:auto;background:linear-gradient(135deg,#3B82F6,#8B5CF6);color:#fff;border:none;border-radius:var(--r);padding:14px 24px;font-family:var(--fd);font-size:15px;font-weight:700;cursor:pointer;transition:transform .15s,opacity .15s;text-align:center;box-shadow:0 4px 20px rgba(59,130,246,.3)}
+.btn-p:hover{opacity:.9;transform:translateY(-1px)}
+.btn-p:active{transform:scale(.97)}
+.btn-p:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn-p.fw{width:100%;margin-top:.75rem}
+.btn-s{display:block;background:#FFFFFF;color:#1D6FA4;border:2px solid #1D6FA4;border-radius:var(--r);padding:14px 24px;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:background .15s;text-align:center}
+.btn-s:hover{background:#E2E8F0}
+.btn-ghost{display:block;background:transparent;color:#4A5568;border:2px solid #A0AEC0;border-radius:var(--r);padding:12px 24px;font-size:14px;font-weight:700;cursor:pointer;text-align:center;width:100%;margin-top:.5rem}
+.btn-ghost:hover{background:#EDF2F7}
+.btn-back{background:transparent;border:none;color:#FFFFFF;font-size:14px;cursor:pointer;padding:4px 0;font-family:Arial,Helvetica,sans-serif;font-weight:600}
+.btn-back:hover{color:#E2E8F0}
+.btn-sm{background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.4);color:#FFFFFF;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer}
+.btn-sm:hover{background:rgba(255,255,255,0.35)}
+.btn-danger{display:block;background:rgba(239,68,68,.15);color:#EF4444;border:1px solid rgba(239,68,68,.3);border-radius:var(--r);padding:12px 24px;font-family:var(--fd);font-size:14px;font-weight:700;cursor:pointer;text-align:center;width:100%;margin-top:.75rem}
+.btn-danger:hover{background:rgba(239,68,68,.25)}
+.btn-sp{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 12px;border-radius:var(--r);border:none;font-family:var(--fd);font-size:13px;font-weight:700;cursor:pointer;transition:transform .15s}
+.btn-sp:active{transform:scale(.96)}
+.btn-sp.crisis{background:rgba(239,68,68,.12);color:#EF4444;border:1px solid rgba(239,68,68,.25)}
+.btn-sp.power{background:rgba(245,158,11,.12);color:#F59E0B;border:1px solid rgba(245,158,11,.25)}
+
+/* ── FORMS ── */
+.fg{margin-bottom:1.25rem}
+.fl{display:block;font-size:11px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--txt3);margin-bottom:.5rem}
+.fi{width:100%;background:#FFFFFF;border:2px solid #A0AEC0;border-radius:8px;color:#1A202C;font-family:Arial,Helvetica,sans-serif;font-size:15px;padding:11px 13px;outline:none;transition:border-color .15s}
+.fi:focus{border-color:var(--z1)}
+.code-input{width:100%;background:#FFFFFF;border:3px solid #A0AEC0;border-radius:var(--r);color:#1A202C;font-family:Arial,Helvetica,sans-serif;font-size:28px;font-weight:800;letter-spacing:6px;text-align:center;padding:16px 12px;outline:none;text-transform:uppercase}
+.code-input:focus{border-color:var(--z1)}
+.rsel{display:flex;gap:8px}
+.ropt{flex:1;padding:10px;background:#EDF2F7;border:2px solid #A0AEC0;border-radius:8px;color:#2D3748;font-size:14px;font-weight:700;cursor:pointer;text-align:center;font-family:Arial,Helvetica,sans-serif;transition:all .15s}
+.ropt:hover{border-color:#1D6FA4;color:#1A202C;background:#EBF8FF}
+.ropt.sel{background:#DBEAFE;border-color:#1D6FA4;color:#1D4ED8;font-weight:800}
+.team-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.td1{background:var(--t1)} .td2{background:var(--t2)} .td3{background:var(--t3)} .td4{background:var(--t4)}
+.tnr{display:flex;align-items:center;gap:10px}
+.tng{display:flex;flex-direction:column;gap:8px}
+
+/* ── CARDS ── */
+.card{background:#FFFFFF;border:2px solid #CBD5E0;border-radius:var(--rl);padding:1.25rem}
+.info-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #E2E8F0;font-size:14px;color:#4A5568}
+.info-row strong{color:#1A202C;font-weight:700}
+.sec-lbl{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#2D3748;margin:1rem 0 .5rem;display:flex;align-items:center;gap:8px}
+.sec-lbl span{font-family:var(--fd);font-size:13px;color:var(--txt2);font-weight:600;letter-spacing:0;text-transform:none}
+
+/* ─── SPLASH ─── */
+#screen-splash{justify-content:center;align-items:center;text-align:center;min-height:100dvh;position:relative;overflow:hidden;background:linear-gradient(160deg,#1D6FA4 0%,#1E3A5F 60%,#0F2340 100%)}
+.sp-bg{position:absolute;inset:0;pointer-events:none}
+.orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.12}
+.orb1{width:300px;height:300px;background:#3B82F6;top:-80px;left:-80px}
+.orb2{width:250px;height:250px;background:#8B5CF6;bottom:0;right:-60px}
+.orb3{width:180px;height:180px;background:#10B981;top:50%;left:50%;transform:translate(-50%,-50%)}
+.sp-content{position:relative;z-index:1;padding:2rem;width:100%}
+.logo-mark{width:72px;height:72px;background:linear-gradient(135deg,#3B82F6,#8B5CF6);border-radius:20px;margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:26px;font-weight:800;color:#fff;box-shadow:0 8px 32px rgba(59,130,246,.4)}
+.logo-title{font-family:var(--fd);font-size:40px;font-weight:800;letter-spacing:-1px;color:#1A202C}
+.logo-sub{font-size:14px;color:#4A5568;margin-top:4px}
+.sp-zones{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:1.5rem 0}
+.zpill{padding:5px 12px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid transparent}
+.zpill.z1{background:rgba(219,234,254,.15);color:#BFDBFE;border-color:rgba(191,219,254,.4)}
+.zpill.z2{background:rgba(220,252,231,.15);color:#BBF7D0;border-color:rgba(187,247,208,.4)}
+.zpill.z3{background:rgba(254,243,199,.15);color:#FDE68A;border-color:rgba(253,230,138,.4)}
+.zpill.z4{background:rgba(254,226,226,.15);color:#FECACA;border-color:rgba(254,202,202,.4)}
+.sp-actions{display:flex;flex-direction:column;gap:10px;margin-bottom:1rem}
+.sp-note{font-size:13px;color:rgba(255,255,255,.65)}
+
+/* ─── JOIN ─── */
+.join-card{background:#FFFFFF;border:2px solid #CBD5E0;border-radius:var(--rxl);padding:2rem 1.5rem;width:100%;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.join-card h2{font-family:Arial,Helvetica,sans-serif;font-size:22px;font-weight:800;margin-bottom:.35rem;color:#1A202C}
+.join-sub{font-size:14px;color:#718096;margin-bottom:1.25rem}
+.join-err{font-size:12px;color:#EF4444;margin-top:.75rem;min-height:18px}
+
+/* ─── LOBBY ─── */
+.rcd{background:linear-gradient(135deg,#1D6FA4,#1E3A5F);border:none;border-radius:var(--rl);padding:1.5rem;text-align:center;margin-bottom:1rem;box-shadow:0 4px 12px rgba(29,111,164,.3)}
+.rcd-lbl{font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:rgba(255,255,255,.75);margin-bottom:4px;font-weight:600}
+.rcd-code{font-family:Arial,Helvetica,sans-serif;font-size:36px;font-weight:800;letter-spacing:6px;color:#FFFFFF;margin-bottom:4px}
+.rcd-hint{font-size:13px;color:rgba(255,255,255,.7)}
+.lz-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:1rem}
+.lz-item{border-radius:8px;padding:8px 4px;text-align:center;border:1px solid transparent}
+.lz-item span{display:block;font-size:10px;font-weight:700;font-family:var(--fd)}
+.lz-item small{font-size:9px;opacity:.7}
+.lz1{background:#DBEAFE;border-color:#93C5FD;color:#1E40AF}
+.lz2{background:#DCFCE7;border-color:#86EFAC;color:#14532D}
+.lz3{background:#FEF3C7;border-color:#FCD34D;color:#78350F}
+.lz4{background:#FEE2E2;border-color:#FCA5A5;color:#7F1D1D}
+.lob-players{display:flex;flex-direction:column;gap:8px;margin-bottom:1rem}
+.lpc{display:flex;align-items:center;gap:12px;background:#FFFFFF;border:2px solid #CBD5E0;border-radius:var(--r);padding:12px 14px}
+.lpc-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-weight:700;font-size:13px}
+.lpc-name{font-weight:700;font-size:15px;color:#1A202C}
+.lpc-status{font-size:13px;color:#48BB78;margin-top:1px;font-weight:600}
+.lpc-cash{font-family:var(--fd);font-size:14px;font-weight:700;color:var(--z2);margin-left:auto}
+.cfg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:1rem 0}
+.cfg-item{background:#FFFFFF;border:2px solid #CBD5E0;border-radius:8px;padding:10px 6px;text-align:center}
+.cfg-item span{display:block;font-size:11px;color:#718096;margin-bottom:3px;font-weight:600}
+.cfg-item strong{font-size:13px;font-weight:800;font-family:Arial,Helvetica,sans-serif;color:#1A202C}
+
+/* ─── BOARD ─── */
+#screen-board{display:none;flex-direction:column;height:100dvh;overflow:hidden}
+#screen-board.active{display:flex}
+.brd-hdr{display:flex;align-items:center;padding:.7rem 1rem;border-bottom:3px solid #CBD5E0;background:#1D6FA4;flex-shrink:0;gap:8px}
+.bh-l,.bh-r{flex:1}.bh-r{display:flex;justify-content:flex-end}.bh-c{display:flex;justify-content:center}
+.rpill{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:5px 12px;font-size:13px;font-weight:700;font-family:Arial,Helvetica,sans-serif;color:#FFFFFF}
+.g-timer{font-family:Arial,Helvetica,sans-serif;font-size:22px;font-weight:800;letter-spacing:1px;color:#FFFFFF}
+.g-timer.urgent{color:#FED7D7;animation:pulseR 1s infinite}
+.zones-map{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;flex-shrink:0}
+.zt{border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:4px;border:2px solid transparent;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s;cursor:default}
+.zt.landed{box-shadow:0 0 0 3px currentColor;transform:scale(1.03)}
+.zt1{background:#DBEAFE;border-color:#93C5FD} .zt2{background:#DCFCE7;border-color:#86EFAC}
+.zt3{background:#FEF3C7;border-color:#FCD34D} .zt4{background:#FEE2E2;border-color:#FCA5A5}
+.zt-num{font-family:var(--fd);font-size:10px;font-weight:800;opacity:.5}
+.zt1 .zt-num{color:#1D4ED8} .zt2 .zt-num{color:#166534} .zt3 .zt-num{color:#92400E} .zt4 .zt-num{color:#991B1B}
+.zt-name{font-family:var(--fd);font-size:11px;font-weight:700;line-height:1.3}
+.zt1 .zt-name{color:#1E40AF} .zt2 .zt-name{color:#14532D} .zt3 .zt-name{color:#78350F} .zt4 .zt-name{color:#7F1D1D}
+.zt-icon{font-size:20px;position:absolute;right:8px;bottom:6px;opacity:.6}
+.turn-card{margin:0 8px;background:#FFFFFF;border:2px solid #1D6FA4;border-radius:var(--rl);padding:1rem;flex-shrink:0;box-shadow:0 2px 8px rgba(29,111,164,.15)}
+.tc-hdr{display:flex;align-items:center;gap:10px;margin-bottom:.75rem}
+.tc-av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-weight:800;font-size:14px;flex-shrink:0}
+.tc-info{flex:1}.tc-lbl{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#718096;font-weight:700}
+.tc-name{font-family:Arial,Helvetica,sans-serif;font-size:17px;font-weight:800;color:#1A202C}
+.tc-cash{font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:800;color:#14532D;background:#DCFCE7;padding:5px 12px;border-radius:99px;border:1px solid #86EFAC}
+.dice-sec{display:flex;flex-direction:column;align-items:center;gap:8px}
+.dice{width:72px;height:72px;background:linear-gradient(135deg,#1D6FA4,#1E3A5F);border:3px solid #1D4ED8;border-radius:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;transition:transform .1s,box-shadow .2s;font-size:34px;box-shadow:0 4px 16px rgba(29,111,164,.4)}
+.dice:hover{box-shadow:0 6px 20px rgba(29,111,164,.5);border-color:#93C5FD}
+.dice:active{transform:scale(.92)}
+.dice.rolling{animation:diceRoll .5s ease}
+.dice-hint{font-size:13px;color:#4A5568;font-weight:600}
+.zone-result{margin-top:.75rem;text-align:center}
+.zr-badge{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:99px;font-size:15px;font-weight:700;margin-bottom:.75rem}
+.zr-z1{background:#DBEAFE;color:#1E40AF} .zr-z2{background:#DCFCE7;color:#14532D}
+.zr-z3{background:#FEF3C7;color:#78350F} .zr-z4{background:#FEE2E2;color:#7F1D1D}
+.scores-strip{display:flex;gap:6px;padding:6px 8px;overflow-x:auto;flex-shrink:0}
+.scores-strip::-webkit-scrollbar{display:none}
+.ss-card{flex-shrink:0;background:#FFFFFF;border:2px solid #CBD5E0;border-radius:var(--r);padding:8px 10px;min-width:95px}
+.ss-name{font-size:10px;font-weight:700;font-family:var(--fd);margin-bottom:2px}
+.ss-cash{font-size:12px;font-weight:700;font-family:var(--fd)}
+.ss-correct{font-size:11px;color:#718096;font-weight:600}
+.action-bar{display:flex;gap:8px;padding:8px 8px 12px;flex-shrink:0;border-top:2px solid #E2E8F0;background:#F7FAFC}
+
+/* ─── QUESTION ─── */
+#screen-question{display:none;flex-direction:column;height:100dvh;overflow:hidden}
+#screen-question.active{display:flex}
+.q-hdr{display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;border-bottom:2px solid #CBD5E0;background:#1D6FA4;flex-shrink:0}
+.q-tw{display:flex;flex-direction:column;align-items:center;gap:4px}
+.q-timer{font-family:Arial,Helvetica,sans-serif;font-size:22px;font-weight:800;color:#FFFFFF;min-width:36px;text-align:center;transition:color .3s}
+.q-timer.warn{color:#FEF3C7}.q-timer.danger{color:#FEE2E2;animation:pulseR .5s infinite}
+.q-tbar{width:60px;height:3px;background:var(--bdr);border-radius:99px;overflow:hidden}
+.q-tfill{height:100%;background:var(--z1);border-radius:99px;transition:width 1s linear,background .3s}
+.q-meta{display:flex;align-items:center;gap:8px;padding:.6rem 1rem;flex-shrink:0;background:#EDF2F7;border-bottom:1px solid #CBD5E0}
+.q-reward{font-size:13px;color:#4A5568;margin-left:auto;font-weight:600}
+.q-ltag{display:inline-block;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700}
+.q-ltag.easy{background:#DCFCE7;color:#14532D}.q-ltag.medium{background:#FEF3C7;color:#78350F}.q-ltag.hard{background:#FEE2E2;color:#7F1D1D}
+.qz-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:600}
+.qz1{background:#DBEAFE;color:#1E40AF}.qz2{background:#DCFCE7;color:#14532D}.qz3{background:#FEF3C7;color:#78350F}.qz4{background:#FEE2E2;color:#7F1D1D}
+.q-body{flex:1;overflow-y:auto;padding:1rem;background:#F7FAFC}
+.q-text{font-size:17px;font-weight:700;line-height:1.6;margin-bottom:1.25rem;color:#1A202C}
+.q-opts{display:flex;flex-direction:column}
+.opt-btn{display:flex;align-items:center;gap:12px;width:100%;background:#FFFFFF;border:2px solid #CBD5E0;border-radius:var(--r);color:#1A202C;font-family:Arial,Helvetica,sans-serif;font-size:15px;padding:13px 14px;cursor:pointer;text-align:left;margin-bottom:10px;transition:all .15s;font-weight:600}
+.opt-btn:hover:not(:disabled){border-color:#1D6FA4;background:#EBF8FF}
+.opt-btn:disabled{cursor:not-allowed}
+.opt-btn.correct{background:#DCFCE7;border-color:#16A34A;color:#14532D;animation:popIn .4s ease;font-weight:800}
+.opt-btn.wrong{background:#FEE2E2;border-color:#DC2626;color:#7F1D1D;animation:shake .4s ease}
+.opt-letter{width:30px;height:30px;border-radius:50%;background:#1D6FA4;border:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;color:#FFFFFF}
+.q-fb{background:#FFFFFF;border-top:3px solid #E2E8F0;padding:1rem;flex-shrink:0}
+.qf-icon{font-size:32px;margin-bottom:.5rem;text-align:center}
+.qf-title{font-family:Arial,Helvetica,sans-serif;font-size:20px;font-weight:800;text-align:center;margin-bottom:.25rem}
+.qf-desc{font-size:14px;color:#4A5568;text-align:center;margin-bottom:.25rem;line-height:1.5}
+.qf-correct{font-size:13px;color:#2D3748;text-align:center;margin-bottom:.75rem;font-weight:700}
+
+/* ─── SPECIAL CARD ─── */
+.sr-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1.5rem;text-align:center;gap:1rem}
+.sr-type{font-size:11px;text-transform:uppercase;letter-spacing:2px;font-weight:700;color:var(--txt3)}
+.sc-big{width:100%;border-radius:var(--rxl);padding:2rem 1.5rem;border:1px solid transparent;animation:cardDrop .5s cubic-bezier(.34,1.56,.64,1) forwards}
+.sc-big.crisis{background:#FEF2F2;border-color:#FCA5A5}
+.sc-big.power{background:#F0FDF4;border-color:#86EFAC}
+.scb-icon{font-size:48px;margin-bottom:.75rem}
+.scb-title{font-family:var(--fd);font-size:22px;font-weight:800;margin-bottom:.5rem}
+.scb-desc{font-size:14px;color:var(--txt2)}
+.sr-effect{background:#F7FAFC;border:2px solid #E2E8F0;border-radius:var(--r);padding:1rem;width:100%}
+.sr-effect p{font-size:13px;color:var(--txt2);margin-bottom:4px}
+.sr-eff-val{font-family:var(--fd);font-size:18px;font-weight:800}
+
+/* ─── LEADERBOARD ─── */
+.lb-list{display:flex;flex-direction:column;gap:8px}
+.lb-card{display:flex;align-items:center;gap:12px;background:#FFFFFF;border:2px solid #CBD5E0;border-radius:var(--r);padding:12px 14px;position:relative;overflow:hidden;animation:slideR .3s ease both}
+.lb-card:nth-child(1){animation-delay:.05s}.lb-card:nth-child(2){animation-delay:.1s}
+.lb-card:nth-child(3){animation-delay:.15s}.lb-card:nth-child(4){animation-delay:.2s}
+.lb-card.r1{border-color:#D97706;border-width:3px}.lb-card.r2{border-color:#6B7280;border-width:3px}.lb-card.r3{border-color:#92400E;border-width:3px}
+.lb-rank{font-family:var(--fd);font-size:22px;font-weight:800;width:36px;text-align:center;flex-shrink:0}
+.lb-av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-weight:700;font-size:14px;flex-shrink:0}
+.lb-info{flex:1;min-width:0}
+.lb-name{font-weight:800;font-size:15px;font-family:Arial,Helvetica,sans-serif}
+.lb-stats{font-size:12px;color:#718096;margin-top:3px;font-weight:600}
+.lb-cash{font-family:var(--fd);font-size:14px;font-weight:800}
+.lb-bar{position:absolute;bottom:0;left:0;height:3px;border-radius:0 99px 0 0;transition:width .5s}
+.scl{background:#FFFFFF;border:2px solid #CBD5E0;border-radius:var(--r);padding:1rem;margin:1rem 0}
+.scl h3{font-size:14px;font-weight:700;margin-bottom:.75rem;color:#2D3748}
+.sl-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:14px;color:#4A5568;font-weight:600}
+.sl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* ─── END ─── */
+.wb{background:linear-gradient(135deg,#1D6FA4,#1E3A5F);border:none;border-radius:var(--rxl);padding:2rem 1.5rem;text-align:center;animation:winnerR .6s cubic-bezier(.34,1.56,.64,1) forwards;box-shadow:0 6px 24px rgba(29,111,164,.3)}
+.wb-crown{font-size:48px;margin-bottom:.5rem}
+.wb-av{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-weight:800;font-size:22px;margin:0 auto .75rem;border:3px solid #F59E0B}
+.wb-name{font-family:Arial,Helvetica,sans-serif;font-size:24px;font-weight:800;margin-bottom:.25rem;color:#FFFFFF}
+.wb-cash{font-family:Arial,Helvetica,sans-serif;font-size:20px;font-weight:700;color:#86EFAC;margin-bottom:.25rem}
+.wb-lbl{font-size:11px;letter-spacing:3px;font-weight:700;color:#FCD34D;text-transform:uppercase}
+.end-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:1rem 0}
+.es-card{background:#FFFFFF;border:2px solid #CBD5E0;border-radius:var(--r);padding:14px;text-align:center}
+.es-val{font-family:var(--fd);font-size:22px;font-weight:800}
+.es-lbl{font-size:12px;color:#718096;margin-top:3px;font-weight:600}
+.confetti-box{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.cp{position:absolute;width:8px;height:8px;opacity:0}
+
+/* ─── HOW TO PLAY ─── */
+#screen-howto{display:none;flex-direction:column;height:100dvh;overflow:hidden}
+#screen-howto.active{display:flex}
+.howto-body{flex:1;overflow-y:auto;padding:1rem 1rem 2rem;background:#F7FAFC}
+.howto-tabs{display:flex;gap:6px;padding:.75rem 1rem;border-bottom:2px solid #CBD5E0;background:#1D6FA4;flex-shrink:0;overflow-x:auto}
+.howto-tabs::-webkit-scrollbar{display:none}
+.htab{flex-shrink:0;padding:7px 14px;border-radius:99px;font-size:13px;font-weight:700;cursor:pointer;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.15);color:#FFFFFF;font-family:Arial,Helvetica,sans-serif;transition:all .15s}
+.htab.active{background:#FFFFFF;border-color:#FFFFFF;color:#1D4ED8}
+.htab-panel{display:none}.htab-panel.active{display:block}
+.how-step{display:flex;gap:12px;margin-bottom:1rem;align-items:flex-start}
+.how-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:13px;font-weight:800;flex-shrink:0;background:var(--z1d);color:var(--z1)}
+.how-step p{font-size:14px;line-height:1.6;color:var(--txt2);padding-top:4px}
+.how-step strong{color:var(--txt)}
+.card-demo{border-radius:var(--rl);padding:1rem;margin-bottom:.75rem;border:1px solid transparent}
+.card-demo.crisis{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.25)}
+.card-demo.power{background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.25)}
+.cd-top{display:flex;align-items:center;gap:10px;margin-bottom:.5rem}
+.cd-icon{font-size:28px}
+.cd-title{font-family:var(--fd);font-size:15px;font-weight:800}
+.cd-title.crisis{color:#EF4444}.cd-title.power{color:#10B981}
+.cd-desc{font-size:14px;color:#374151;line-height:1.5;margin-bottom:.4rem;font-weight:500}
+.cd-eff{font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;display:inline-block}
+.cd-eff.crisis{background:rgba(239,68,68,.12);color:#EF4444}
+.cd-eff.power{background:rgba(16,185,129,.12);color:#10B981}
+.tip-box{background:#EBF8FF;border:2px solid #93C5FD;border-radius:var(--r);padding:.9rem;margin-bottom:.75rem;display:flex;gap:10px;align-items:flex-start}
+.tip-icon{font-size:18px;flex-shrink:0}
+.tip-txt{font-size:14px;color:#1E3A5F;line-height:1.5}
+.tip-txt strong{color:#1A202C}
+.flow-step{background:#FFFFFF;border:2px solid #CBD5E0;border-radius:var(--r);padding:.85rem 1rem;margin-bottom:.6rem;display:flex;align-items:center;gap:12px}
+.fs-num{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#3B82F6,#8B5CF6);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--fd)}
+.fs-txt{font-size:14px;color:#2D3748;font-weight:600}.fs-txt strong{color:#1A202C;font-weight:800}
+.sec-head{font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:800;margin:1rem 0 .5rem;color:#1A202C}
+.zone-row{display:flex;align-items:center;gap:10px;padding:.6rem 0;border-bottom:1px solid var(--bdr)}
+.zone-row:last-child{border:none}
+.zr-icon{font-size:20px;width:32px;text-align:center}
+.zr-info{flex:1}
+.zr-name{font-size:14px;font-weight:800;font-family:Arial,Helvetica,sans-serif}
+.zr-desc{font-size:13px;color:#4A5568;margin-top:2px;font-weight:500}
+.reward-pills{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}
+.rpill-sm{font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px}
+.rp-e{background:var(--z2d);color:var(--z2)}
+.rp-m{background:var(--z3d);color:var(--z3)}
+.rp-h{background:var(--z4d);color:var(--z4)}
+
+/* ─── CARD DRAW ANIMATION OVERLAY ─── */
+.card-draw-overlay{position:fixed;inset:0;background:rgba(15,35,64,.82);z-index:8888;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
+.cdo-inner{width:92%;max-width:360px;text-align:center}
+.cdo-card{border-radius:var(--rxl);padding:2rem 1.5rem;margin-bottom:1rem;animation:cardFlip .5s cubic-bezier(.34,1.56,.64,1)}
+.cdo-card.crisis{background:#FFFFFF;border:3px solid #DC2626}
+.cdo-card.power{background:#FFFFFF;border:3px solid #16A34A}
+.cdo-icon{font-size:52px;margin-bottom:.75rem}
+.cdo-type{font-size:10px;text-transform:uppercase;letter-spacing:2px;font-weight:700;margin-bottom:.5rem}
+.cdo-type.crisis{color:#DC2626}.cdo-type.power{color:#16A34A}
+.cdo-title{font-family:var(--fd);font-size:24px;font-weight:800;margin-bottom:.5rem}
+.cdo-title.crisis{color:#991B1B}.cdo-title.power{color:#14532D}
+.cdo-desc{font-size:15px;color:#374151;margin-bottom:1rem;line-height:1.5;font-weight:500}
+.cdo-eff{font-size:16px;font-weight:800;font-family:var(--fd);margin-bottom:1.5rem}
+.cdo-eff.crisis{color:#EF4444}.cdo-eff.power{color:#10B981}
+.cdo-team{font-size:13px;color:#6B7280;margin-bottom:1.5rem;font-weight:600}
+@keyframes cardFlip{0%{transform:rotateY(90deg)scale(.8);opacity:0}60%{transform:rotateY(-8deg)scale(1.04)}100%{transform:rotateY(0)scale(1);opacity:1}}
+
+/* ─── Face-down card ─── */
+.card-facedown{width:100%;border-radius:var(--rxl);padding:2rem 1.5rem;text-align:center;cursor:pointer;border:3px dashed #CBD5E0;background:#FFFFFF;transition:transform .15s;box-shadow:0 4px 16px rgba(0,0,0,.15)}
+.card-facedown:hover{transform:scale(1.02)}
+.cfd-inner{display:flex;flex-direction:column;align-items:center;gap:.5rem}
+.cfd-front{font-size:52px}
+.cfd-label{font-size:13px;letter-spacing:2px;font-weight:700;color:#4A5568;text-transform:uppercase}
+.cfd-sub{font-size:14px;color:#718096;margin-top:.25rem;font-weight:600}
+.cdo-triggered{text-align:center;width:100%}
+.cdo-triggered div{font-size:13px;color:var(--txt2);line-height:1.5}
+/* deck empty state */
+.btn-sp:disabled{opacity:.35;cursor:not-allowed;transform:none}
+
+/* ─── BOARD help btn ─── */
+.help-fab{position:absolute;bottom:70px;right:12px;width:36px;height:36px;border-radius:50%;background:var(--z1d);border:1px solid var(--z1);color:var(--z1);font-size:16px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:10;font-family:var(--fd)}
+.brd-wrap{position:relative;flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+/* ─── ANIMATIONS ─── */
+@keyframes diceRoll{0%{transform:rotate(0)scale(1)}20%{transform:rotate(-15deg)scale(.9)}40%{transform:rotate(12deg)scale(1.1)}60%{transform:rotate(-8deg)scale(.95)}80%{transform:rotate(5deg)scale(1.05)}100%{transform:rotate(0)scale(1)}}
+@keyframes pulseR{0%,100%{opacity:1}50%{opacity:.5}}
+@keyframes popIn{0%{transform:scale(.8);opacity:0}60%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@keyframes cardDrop{0%{transform:scale(.6)translateY(-40px);opacity:0}70%{transform:scale(1.04)translateY(4px);opacity:1}100%{transform:scale(1)translateY(0);opacity:1}}
+@keyframes slideR{from{transform:translateX(20px);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes winnerR{0%{transform:scale(.5);opacity:0}60%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@keyframes confFall{0%{transform:translateY(-20px)rotate(0);opacity:1}100%{transform:translateY(100vh)rotate(720deg);opacity:0}}
+@keyframes cashUp{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-36px);opacity:0}}
+@keyframes cashDown{0%{transform:translateY(0);opacity:1}100%{transform:translateY(36px);opacity:0}}
+.cash-float{position:fixed;font-family:var(--fd);font-size:16px;font-weight:800;pointer-events:none;z-index:9999}
+.cash-float.up{color:#10B981;animation:cashUp 1.2s ease forwards}
+.cash-float.down{color:#EF4444;animation:cashDown 1.2s ease forwards}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:99px}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ══════════════ SPLASH ══════════════ -->
+<div id="screen-splash" class="screen active">
+  <div class="sp-bg"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
+  <div class="sp-content">
+    <div style="margin-bottom:2rem">
+      <div class="logo-mark">BQ</div>
+      <h1 class="logo-title">BizQuest</h1>
+      <p class="logo-sub">Islamic Business &amp; Entrepreneurship</p>
+    </div>
+    <div class="sp-zones">
+      <div class="zpill z1">🖥 Technology</div>
+      <div class="zpill z2">☪ Islamic Biz</div>
+      <div class="zpill z3">📈 Biz Dev</div>
+      <div class="zpill z4">💰 Cash Flow</div>
+    </div>
+    <!-- STUDENT: Big prominent join button -->
+    <div class="sp-actions">
+      <button onclick="goTo('screen-join')"
+        style="width:100%;background:#fff;color:#1D6FA4;border:none;border-radius:16px;padding:18px;font-size:20px;font-weight:900;cursor:pointer;font-family:Arial,Helvetica,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.2)">
+        🎮 Join a Game
+      </button>
+      <p style="font-size:14px;color:rgba(255,255,255,.75);margin-top:.5rem;font-weight:600">Enter the Room Code from your lecturer</p>
+    </div>
+
+    <p class="sp-note" style="margin-top:1.5rem">4 teams · 4 zones · up to 3 rounds · RM 5,000 start</p>
+
+    <!-- LECTURER: Small hidden link at bottom -->
+    <div style="margin-top:2rem;padding-top:1rem;border-top:1px solid rgba(255,255,255,.15)">
+      <button onclick="showHostLogin()"
+        style="background:none;border:none;color:rgba(255,255,255,.4);font-size:12px;cursor:pointer;font-family:Arial,Helvetica,sans-serif;font-weight:600">
+        🔒 Lecturer login
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ SETUP ══════════════ -->
+<div id="screen-setup" class="screen">
+  <div class="top-bar">
+    <button class="btn-back" onclick="goTo('screen-splash')">← Back</button>
+    <span class="top-title">Game Setup</span>
+    <span></span>
+  </div>
+  <div class="scr-body">
+    <div class="card">
+      <h2 style="font-family:Arial,Helvetica,sans-serif;font-size:20px;font-weight:800;margin-bottom:1.25rem;color:#1A202C">Configure your game</h2>
+      <div class="fg">
+        <label class="fl">Team Names</label>
+        <div class="tng">
+          <div class="tnr"><span class="team-dot td1"></span><input class="fi" id="n1" value="Team Alpha" maxlength="16"/></div>
+          <div class="tnr"><span class="team-dot td2"></span><input class="fi" id="n2" value="Team Beta" maxlength="16"/></div>
+          <div class="tnr"><span class="team-dot td3"></span><input class="fi" id="n3" value="Team Gamma" maxlength="16"/></div>
+          <div class="tnr"><span class="team-dot td4"></span><input class="fi" id="n4" value="Team Delta" maxlength="16"/></div>
+        </div>
+      </div>
+      <div class="fg">
+        <label class="fl">Max Rounds</label>
+        <div class="rsel" id="rs-rounds">
+          <button class="ropt" data-v="1" onclick="selOpt(this,'rs-rounds','maxRounds')">1</button>
+          <button class="ropt" data-v="2" onclick="selOpt(this,'rs-rounds','maxRounds')">2</button>
+          <button class="ropt sel" data-v="3" onclick="selOpt(this,'rs-rounds','maxRounds')">3</button>
+        </div>
+      </div>
+      <div class="fg">
+        <label class="fl">Round Duration</label>
+        <div class="rsel" id="rs-dur">
+          <button class="ropt" data-v="600" onclick="selOpt(this,'rs-dur','roundDuration')">10 min</button>
+          <button class="ropt sel" data-v="900" onclick="selOpt(this,'rs-dur','roundDuration')">15 min</button>
+          <button class="ropt" data-v="1200" onclick="selOpt(this,'rs-dur','roundDuration')">20 min</button>
+        </div>
+      </div>
+      <div class="fg">
+        <label class="fl">Academic Level</label>
+        <div class="rsel" id="rs-lvl">
+          <button class="ropt" data-v="foundation" onclick="selOpt(this,'rs-lvl','level')">Foundation</button>
+          <button class="ropt sel" data-v="diploma" onclick="selOpt(this,'rs-lvl','level')">Diploma</button>
+          <button class="ropt" data-v="degree" onclick="selOpt(this,'rs-lvl','level')">Degree</button>
+        </div>
+      </div>
+      <div class="info-row"><span>Starting cash per team</span><strong>RM 5,000</strong></div>
+      <div class="info-row" style="border:none"><span>Wrong answer penalty</span><strong>50% of reward</strong></div>
+      <button class="btn-p fw" onclick="createRoom()">Create Room →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ JOIN ══════════════ -->
+<div id="screen-join" class="screen">
+  <div class="top-bar">
+    <button class="btn-back" onclick="goTo('screen-splash')">← Back</button>
+    <span class="top-title">Join a Game</span>
+    <span></span>
+  </div>
+  <div class="scr-body">
+
+    <!-- STEP 1: ROOM CODE -->
+    <div style="background:#fff;border:3px solid #1D6FA4;border-radius:16px;padding:1.25rem;margin-bottom:1rem;text-align:center;box-shadow:0 2px 8px rgba(29,111,164,.15)">
+      <p style="font-size:13px;font-weight:800;color:#1D6FA4;text-transform:uppercase;letter-spacing:1px;margin-bottom:.75rem">Step 1 — Type the Room Code</p>
+      <input type="text" id="join-code"
+        placeholder="BQ-XXXX"
+        maxlength="7"
+        oninput="fmtCode(this);loadTeamsForCode(this.value)"
+        style="width:100%;background:#F7FAFC;border:3px solid #CBD5E0;border-radius:10px;font-size:38px;font-weight:900;color:#1A202C;text-align:center;letter-spacing:8px;padding:14px 8px;outline:none;font-family:Arial,Helvetica,sans-serif;text-transform:uppercase;margin-bottom:.75rem"
+      />
+      <button onclick="loadTeamsForCode(document.getElementById('join-code').value)"
+        style="width:100%;background:#1D6FA4;color:#fff;border:none;border-radius:10px;padding:12px;font-size:15px;font-weight:800;cursor:pointer;font-family:Arial,Helvetica,sans-serif">
+        🔍 Search Room
+      </button>
+      <p style="font-size:12px;color:#718096;margin-top:.5rem">Type the code shown on the projector, then tap Search Room</p>
+    </div>
+
+    <!-- STEP 2: PICK YOUR TEAM -->
+    <div id="join-team-section" style="display:none">
+      <div style="background:#DCFCE7;border:2px solid #86EFAC;border-radius:12px;padding:.75rem 1rem;margin-bottom:.75rem;text-align:center">
+        <p style="font-size:14px;font-weight:800;color:#14532D">✅ Step 2 — Tap your team</p>
+      </div>
+
+      <div id="join-team-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:.75rem"></div>
+
+      <!-- Name + confirm always visible once teams shown -->
+      <div id="join-name-section" style="display:none">
+        <div style="background:#fff;border:2px solid #CBD5E0;border-radius:14px;padding:1rem;margin-bottom:.75rem">
+          <p style="font-size:12px;font-weight:800;color:#4A5568;text-transform:uppercase;letter-spacing:.8px;margin-bottom:.5rem">Step 3 — Your name (optional)</p>
+          <input class="fi" id="join-name" type="text" placeholder="e.g. Ahmad, Siti..." maxlength="20" style="font-size:16px"/>
+          <p style="font-size:12px;color:#718096;margin-top:.35rem">Leave blank to use your team name</p>
+        </div>
+        <button id="join-confirm-btn" onclick="joinRoom()"
+          style="width:100%;background:linear-gradient(135deg,#166534,#14532D);color:#fff;border:none;border-radius:12px;padding:16px;font-size:18px;font-weight:900;cursor:pointer;font-family:Arial,Helvetica,sans-serif;box-shadow:0 4px 12px rgba(22,101,52,.35)">
+          ✅ Join Game →
+        </button>
+      </div>
+    </div>
+
+    <p style="font-size:13px;color:#DC2626;margin-top:.75rem;font-weight:700;text-align:center;min-height:18px" id="join-err"></p>
+
+    <div style="margin-top:1.5rem;padding:.85rem;background:#F7FAFC;border-radius:12px;border:1px solid #E2E8F0;text-align:center">
+      <p style="font-size:12px;color:#A0AEC0;font-weight:600">Having trouble? Ask your lecturer for the Room Code</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ LOBBY ══════════════ -->
+<div id="screen-lobby" class="screen">
+  <div class="top-bar">
+    <button class="btn-back" onclick="goTo('screen-setup')">← Back</button>
+    <span class="top-title">Lobby — Share Code</span>
+    <span></span>
+  </div>
+  <div class="scr-body">
+
+    <!-- BIG ROOM CODE BOX -->
+    <div style="background:linear-gradient(135deg,#1D6FA4,#1E3A5F);border-radius:18px;padding:1.5rem;text-align:center;margin-bottom:1rem;box-shadow:0 4px 16px rgba(29,111,164,.3)">
+      <p style="font-size:12px;font-weight:800;color:rgba(255,255,255,.7);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:.5rem">📋 Room Code — share with students</p>
+      <div style="background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.4);border-radius:12px;padding:.75rem 1rem;margin-bottom:.75rem">
+        <p id="lobby-code" style="font-size:44px;font-weight:900;color:#fff;letter-spacing:8px;line-height:1">BQ-0000</p>
+      </div>
+      <p style="font-size:13px;color:rgba(255,255,255,.75);margin-bottom:.75rem;line-height:1.5">Students open the <strong style="color:#fff">game link</strong> in their phone browser<br>then tap <strong style="color:#fff">"Join a Game"</strong> and enter this code</p>
+      <div style="display:flex;gap:8px">
+        <button onclick="copyCode()" style="flex:1;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.45);color:#fff;border-radius:10px;padding:10px;font-size:14px;font-weight:800;cursor:pointer;font-family:Arial,Helvetica,sans-serif">📋 Copy Code</button>
+        <button onclick="shareCode()" style="flex:1;background:#fff;border:2px solid #fff;color:#1D6FA4;border-radius:10px;padding:10px;font-size:14px;font-weight:800;cursor:pointer;font-family:Arial,Helvetica,sans-serif">📤 Share Link</button>
+      </div>
+    </div>
+
+    <!-- HOW STUDENTS JOIN STEPS -->
+    <div style="background:#EBF8FF;border:2px solid #93C5FD;border-radius:12px;padding:1rem;margin-bottom:1rem">
+      <p style="font-size:12px;font-weight:800;color:#1E40AF;text-transform:uppercase;letter-spacing:.8px;margin-bottom:.6rem">📱 How students join on their phone</p>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <span style="width:22px;height:22px;border-radius:50%;background:#1D6FA4;color:#fff;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0">1</span>
+          <p style="font-size:13px;color:#1E3A5F;font-weight:600;line-height:1.4">Open the <strong>game website link</strong> in phone browser (Chrome / Safari)</p>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <span style="width:22px;height:22px;border-radius:50%;background:#1D6FA4;color:#fff;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0">2</span>
+          <p style="font-size:13px;color:#1E3A5F;font-weight:600;line-height:1.4">Tap <strong>"Join a Game"</strong> on the home screen</p>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <span style="width:22px;height:22px;border-radius:50%;background:#1D6FA4;color:#fff;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0">3</span>
+          <p style="font-size:13px;color:#1E3A5F;font-weight:600;line-height:1.4">Type the Room Code <strong id="lobby-code-hint">BQ-0000</strong> → enter their name → tap Join</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="lz-grid">
+      <div class="lz-item lz1"><span>Zone 1</span><small>Technology</small></div>
+      <div class="lz-item lz2"><span>Zone 2</span><small>Islamic Biz</small></div>
+      <div class="lz-item lz3"><span>Zone 3</span><small>Biz Dev</small></div>
+      <div class="lz-item lz4"><span>Zone 4</span><small>Cash Flow</small></div>
+    </div>
+
+    <div class="sec-lbl">Teams <span id="plyr-count">4 / 4</span></div>
+    <div class="lob-players" id="lobby-players"></div>
+
+    <div class="cfg-grid">
+      <div class="cfg-item"><span>Rounds</span><strong id="cfg-rounds">3</strong></div>
+      <div class="cfg-item"><span>Duration</span><strong id="cfg-dur">15 min</strong></div>
+      <div class="cfg-item"><span>Level</span><strong id="cfg-lvl">Diploma</strong></div>
+      <div class="cfg-item"><span>Start cash</span><strong>RM 5K</strong></div>
+    </div>
+
+    <button class="btn-p fw" onclick="startGame()" style="font-size:16px;padding:15px">▶ Start Game Now</button>
+    <p style="text-align:center;font-size:12px;color:#718096;margin-top:.5rem">You can start even before all students join</p>
+  </div>
+</div>
+
+<!-- ══════════════ HOW TO PLAY ══════════════ -->
+<div id="screen-howto" class="screen">
+  <div class="top-bar">
+    <button class="btn-back" onclick="goTo(howtoFrom)">← Back</button>
+    <span class="top-title">How to Play</span>
+    <span></span>
+  </div>
+  <!-- Tabs -->
+  <div class="howto-tabs">
+    <button class="htab active" onclick="showHTab(this,'ht-overview')">Overview</button>
+    <button class="htab" onclick="showHTab(this,'ht-turn')">Your Turn</button>
+    <button class="htab" onclick="showHTab(this,'ht-crisis')">⚡ Crisis</button>
+    <button class="htab" onclick="showHTab(this,'ht-power')">⭐ Power-Up</button>
+    <button class="htab" onclick="showHTab(this,'ht-zones')">Zones</button>
+  </div>
+  <div class="howto-body">
+
+    <!-- OVERVIEW -->
+    <div class="htab-panel active" id="ht-overview">
+      <p class="sec-head">🎯 Goal of the Game</p>
+      <div class="tip-box"><div class="tip-icon">💰</div><div class="tip-txt">Each team starts with <strong>RM 5,000</strong>. Answer questions correctly to earn money. The team with the <strong>most cash</strong> at the end wins!</div></div>
+      <p class="sec-head">👥 Players</p>
+      <div class="flow-step"><div class="fs-num">4</div><div class="fs-txt"><strong>4 teams</strong> take turns rolling the dice</div></div>
+      <div class="flow-step"><div class="fs-num">🎲</div><div class="fs-txt"><strong>Roll dice</strong> → land on a zone → answer a question</div></div>
+      <div class="flow-step"><div class="fs-num">⏱</div><div class="fs-txt">Each round lasts <strong>15 minutes</strong>. Up to 3 rounds.</div></div>
+      <p class="sec-head">💡 Scoring</p>
+      <div class="tip-box"><div class="tip-icon">✅</div><div class="tip-txt"><strong>Correct answer:</strong> Earn the full reward (RM 200 / 400 / 800)</div></div>
+      <div class="tip-box"><div class="tip-icon">❌</div><div class="tip-txt"><strong>Wrong answer:</strong> Pay 50% penalty of the question's reward</div></div>
+      <div class="tip-box"><div class="tip-icon">⏰</div><div class="tip-txt"><strong>Time out (30 sec):</strong> Same as wrong answer — 50% penalty</div></div>
+    </div>
+
+    <!-- YOUR TURN -->
+    <div class="htab-panel" id="ht-turn">
+      <p class="sec-head">🎲 How a Turn Works</p>
+      <div class="flow-step"><div class="fs-num">1</div><div class="fs-txt"><strong>Tap the dice</strong> — it spins and lands on one of 4 zones</div></div>
+      <div class="flow-step"><div class="fs-num">2</div><div class="fs-txt"><strong>See which zone</strong> you landed on (highlighted on the board)</div></div>
+      <div class="flow-step"><div class="fs-num">3</div><div class="fs-txt">Tap <strong>"Draw Question 🎯"</strong> to get a question from that zone</div></div>
+      <div class="flow-step"><div class="fs-num">4</div><div class="fs-txt"><strong>Answer within 30 seconds</strong> — tap A, B, C, or D</div></div>
+      <div class="flow-step"><div class="fs-num">5</div><div class="fs-txt">See your result and cash change, then tap <strong>"Next Turn →"</strong></div></div>
+      <p class="sec-head">🃏 Special Cards (Optional)</p>
+      <div class="tip-box"><div class="tip-icon">⚡</div><div class="tip-txt">On your turn, you can also tap <strong>"Crisis Card"</strong> or <strong>"Power-Up"</strong> at the bottom of the board to draw a special card instead of (or after) a question.</div></div>
+      <div class="tip-box"><div class="tip-icon">💡</div><div class="tip-txt"><strong>Tip:</strong> Draw a Power-Up card <em>before</em> answering a Hard question to boost your reward!</div></div>
+    </div>
+
+    <!-- CRISIS CARDS -->
+    <div class="htab-panel" id="ht-crisis">
+      <div class="tip-box"><div class="tip-icon">⚡</div><div class="tip-txt"><strong>Crisis Cards are bad events</strong> drawn from a shuffled deck of 7 cards. The deck is dealt in order — no random clicking, just like a real board game!</div></div>
+      <p class="sec-head">2 ways a Crisis Card is drawn</p>
+      <div class="flow-step"><div class="fs-num">🎲</div><div class="fs-txt"><strong>Auto (Dice = 6):</strong> When any player rolls a 6, a Crisis Card is automatically drawn for that team — no choice involved!</div></div>
+      <div class="flow-step"><div class="fs-num">👆</div><div class="fs-txt"><strong>Manual:</strong> Any player can tap the <strong>red "⚡ Crisis Deck"</strong> button at the bottom of the board to draw the next card from the deck.</div></div>
+      <p class="sec-head">What happens when drawn</p>
+      <div class="flow-step"><div class="fs-num">1</div><div class="fs-txt">A <strong>face-down card</strong> appears — tap it to flip and reveal!</div></div>
+      <div class="flow-step"><div class="fs-num">2</div><div class="fs-txt">Read the card name, description, and <strong>exact RM penalty</strong></div></div>
+      <div class="flow-step"><div class="fs-num">3</div><div class="fs-txt">Tap <strong>"Apply Effect & Continue →"</strong> — penalty applied, next team's turn begins</div></div>
+      <div class="flow-step"><div class="fs-num">♻️</div><div class="fs-txt">When all 7 cards are drawn, the deck <strong>automatically reshuffles</strong></div></div>
+      <p class="sec-head">All 7 Crisis Cards</p>
+      <div class="card-demo crisis"><div class="cd-top"><div class="cd-icon">📉</div><div><div class="cd-title crisis">Economic Crisis</div></div></div><div class="cd-desc">Market downturn hits your business hard.</div><div class="cd-eff crisis">Lose 30% of your current cash</div></div>
+      <div class="card-demo crisis"><div class="cd-top"><div class="cd-icon">💸</div><div><div class="cd-title crisis">Cash Shortage</div></div></div><div class="cd-desc">Emergency liquidity crisis — must borrow from bank.</div><div class="cd-eff crisis">–RM 1,000</div></div>
+      <div class="card-demo crisis"><div class="cd-top"><div class="cd-icon">💻</div><div><div class="cd-title crisis">Technology Failure</div></div></div><div class="cd-desc">System crash! Pay repair cost to get back online.</div><div class="cd-eff crisis">–RM 800</div></div>
+      <div class="card-demo crisis"><div class="cd-top"><div class="cd-icon">🚚</div><div><div class="cd-title crisis">Supplier Delay</div></div></div><div class="cd-desc">Key supplier delayed — lose potential sales.</div><div class="cd-eff crisis">–RM 500</div></div>
+      <div class="card-demo crisis"><div class="cd-top"><div class="cd-icon">⚠️</div><div><div class="cd-title crisis">Compliance Issue</div></div></div><div class="cd-desc">Islamic business rule violated — pay penalty.</div><div class="cd-eff crisis">–RM 1,200 and –10 survival</div></div>
+      <div class="card-demo crisis"><div class="cd-top"><div class="cd-icon">⚔️</div><div><div class="cd-title crisis">Market Competition</div></div></div><div class="cd-desc">Competitor undercuts your pricing aggressively.</div><div class="cd-eff crisis">Lose 15% of current cash</div></div>
+      <div class="card-demo crisis"><div class="cd-top"><div class="cd-icon">👥</div><div><div class="cd-title crisis">Staff Turnover</div></div></div><div class="cd-desc">Key employee resigned — recruitment costs incurred.</div><div class="cd-eff crisis">–RM 600 and –5 teamwork</div></div>
+      <div class="tip-box" style="margin-top:1rem"><div class="tip-icon">🛡️</div><div class="tip-txt"><strong>Pro tip:</strong> The <em>Good Financial Planning</em> Power-Up can shield you from the next crisis penalty!</div></div>
+    </div>
+
+    <!-- POWER-UP CARDS -->
+    <div class="htab-panel" id="ht-power">
+      <div class="tip-box"><div class="tip-icon">⭐</div><div class="tip-txt"><strong>Power-Up Cards are good events</strong> drawn from a separate shuffled deck of 7 cards — dealt in order, just like a real board game!</div></div>
+      <p class="sec-head">2 ways a Power-Up Card is drawn</p>
+      <div class="flow-step"><div class="fs-num">🎲</div><div class="fs-txt"><strong>Auto (Dice = 1):</strong> When any player rolls a 1, a Power-Up Card is automatically drawn for that team — lucky roll!</div></div>
+      <div class="flow-step"><div class="fs-num">👆</div><div class="fs-txt"><strong>Manual:</strong> Any player can tap the <strong>amber "⭐ Power-Up Deck"</strong> button at the bottom of the board to draw the next card.</div></div>
+      <p class="sec-head">What happens when drawn</p>
+      <div class="flow-step"><div class="fs-num">1</div><div class="fs-txt">A <strong>face-down card</strong> appears — tap it to flip and reveal!</div></div>
+      <div class="flow-step"><div class="fs-num">2</div><div class="fs-txt">Read the card name, description, and <strong>exact RM bonus</strong></div></div>
+      <div class="flow-step"><div class="fs-num">3</div><div class="fs-txt">Tap <strong>"Apply Effect & Continue →"</strong> — bonus applied, next team's turn begins</div></div>
+      <div class="flow-step"><div class="fs-num">💡</div><div class="fs-txt"><strong>Tip:</strong> Draw a Power-Up <em>before</em> answering a question — the 🚀 Tech Upgrade doubles your next reward!</div></div>
+      <p class="sec-head">All 7 Power-Up Cards</p>
+      <div class="card-demo power"><div class="cd-top"><div class="cd-icon">🏛️</div><div><div class="cd-title power">Government Grant</div></div></div><div class="cd-desc">Your business qualifies for an SME grant!</div><div class="cd-eff power">+RM 1,000 instantly</div></div>
+      <div class="card-demo power"><div class="cd-top"><div class="cd-icon">📣</div><div><div class="cd-title power">Marketing Boost</div></div></div><div class="cd-desc">Viral campaign — sales surge!</div><div class="cd-eff power">+20% of your current cash</div></div>
+      <div class="card-demo power"><div class="cd-top"><div class="cd-icon">📊</div><div><div class="cd-title power">Good Financial Planning</div></div></div><div class="cd-desc">Smart planning shields you from the next penalty.</div><div class="cd-eff power">🛡️ Avoid next penalty (1 use)</div></div>
+      <div class="card-demo power"><div class="cd-top"><div class="cd-icon">🚀</div><div><div class="cd-title power">Technology Upgrade</div></div></div><div class="cd-desc">New system deployed — next correct answer pays double!</div><div class="cd-eff power">🚀 2× reward on next correct answer</div></div>
+      <div class="card-demo power"><div class="cd-top"><div class="cd-icon">✅</div><div><div class="cd-title power">Halal Compliance Bonus</div></div></div><div class="cd-desc">JAKIM halal certification achieved!</div><div class="cd-eff power">+RM 500 and +5 survival</div></div>
+      <div class="card-demo power"><div class="cd-top"><div class="cd-icon">🌏</div><div><div class="cd-title power">Export Opportunity</div></div></div><div class="cd-desc">International buyer found — export contract signed!</div><div class="cd-eff power">+RM 1,500 instantly</div></div>
+      <div class="card-demo power"><div class="cd-top"><div class="cd-icon">💼</div><div><div class="cd-title power">Investor Interest</div></div></div><div class="cd-desc">Angel investor is impressed by your pitch!</div><div class="cd-eff power">+RM 2,000 and +10 teamwork</div></div>
+      <div class="tip-box" style="margin-top:1rem"><div class="tip-icon">💡</div><div class="tip-txt"><strong>Best strategy:</strong> Draw <em>Technology Upgrade 🚀</em> BEFORE answering a Hard question — your RM 800 reward becomes RM 1,600!</div></div>
+    </div>
+
+    <!-- ZONES -->
+    <div class="htab-panel" id="ht-zones">
+      <div class="tip-box"><div class="tip-icon">🎲</div><div class="tip-txt">The dice (1–6) determines your zone. Each zone has 3 difficulty levels with different cash rewards.</div></div>
+      <div class="zone-row"><div class="zr-icon">🖥</div><div class="zr-info"><div class="zr-name" style="color:var(--z1)">Zone 1 – Technology Investment</div><div class="zr-desc">E-commerce, AI, cloud computing, fintech, ROI calculations</div><div class="reward-pills"><span class="rpill-sm rp-e">Easy RM200</span><span class="rpill-sm rp-m">Medium RM400</span><span class="rpill-sm rp-h">Hard RM800</span></div></div></div>
+      <div class="zone-row"><div class="zr-icon">☪</div><div class="zr-info"><div class="zr-name" style="color:var(--z2)">Zone 2 – Islamic Business Compliance</div><div class="zr-desc">Halal/haram, riba, murabahah, zakat, JAKIM, takaful, gharar</div><div class="reward-pills"><span class="rpill-sm rp-e">Easy RM200</span><span class="rpill-sm rp-m">Medium RM400</span><span class="rpill-sm rp-h">Hard RM800</span></div></div></div>
+      <div class="zone-row"><div class="zr-icon">📈</div><div class="zr-info"><div class="zr-name" style="color:var(--z3)">Zone 3 – Business Development</div><div class="zr-desc">USP, SWOT, market research, growth strategy, profit margin</div><div class="reward-pills"><span class="rpill-sm rp-e">Easy RM200</span><span class="rpill-sm rp-m">Medium RM400</span><span class="rpill-sm rp-h">Hard RM800</span></div></div></div>
+      <div class="zone-row"><div class="zr-icon">💰</div><div class="zr-info"><div class="zr-name" style="color:var(--z4)">Zone 4 – Cash Flow</div><div class="zr-desc">Cash flow, accounts receivable, working capital, NPV, ratios</div><div class="reward-pills"><span class="rpill-sm rp-e">Easy RM200</span><span class="rpill-sm rp-m">Medium RM400</span><span class="rpill-sm rp-h">Hard RM800</span></div></div></div>
+      <p class="sec-head" style="margin-top:1rem">🏆 Winning Criteria</p>
+      <div class="tip-box"><div class="tip-icon">💰</div><div class="tip-txt">Primary: <strong>Total cash</strong> — highest cash wins</div></div>
+      <div class="tip-box"><div class="tip-icon">✅</div><div class="tip-txt">Tiebreaker: <strong>Number of correct answers</strong></div></div>
+      <div class="tip-box"><div class="tip-icon">💪</div><div class="tip-txt">Also tracked: Business survival score and teamwork score</div></div>
+    </div>
+
+  </div><!-- /howto-body -->
+</div>
+
+<!-- ══════════════ BOARD ══════════════ -->
+<div id="screen-board" class="screen">
+  <div class="brd-hdr">
+    <div class="bh-l"><span class="rpill" id="round-pill">Round 1/3</span></div>
+    <div class="bh-c"><div class="g-timer" id="g-timer">15:00</div></div>
+    <div class="bh-r" style="display:flex;gap:6px;align-items:center">
+      <button class="btn-sm" onclick="openHowTo('screen-board')">❓</button>
+      <button class="btn-sm" onclick="goTo('screen-lb')">🏆</button>
+    </div>
+  </div>
+
+  <!-- Zones map -->
+  <div class="zones-map">
+    <div class="zt zt1" id="zt1"><div class="zt-num">01</div><div class="zt-name">Technology<br>Investment</div><div class="zt-icon">🖥</div></div>
+    <div class="zt zt2" id="zt2"><div class="zt-num">02</div><div class="zt-name">Islamic Biz<br>Compliance</div><div class="zt-icon">☪</div></div>
+    <div class="zt zt3" id="zt3"><div class="zt-num">03</div><div class="zt-name">Business<br>Development</div><div class="zt-icon">📈</div></div>
+    <div class="zt zt4" id="zt4"><div class="zt-num">04</div><div class="zt-name">Cash<br>Flow</div><div class="zt-icon">💰</div></div>
+  </div>
+
+  <!-- Turn card -->
+  <div class="turn-card">
+    <div class="tc-hdr">
+      <div class="tc-av" id="tc-av">T1</div>
+      <div class="tc-info">
+        <p class="tc-lbl">Current turn</p>
+        <p class="tc-name" id="tc-name">Team Alpha</p>
+      </div>
+      <div class="tc-cash" id="tc-cash">RM 5,000</div>
+    </div>
+    <div class="dice-sec">
+      <div class="dice" id="dice" onclick="rollDice()">🎲</div>
+      <p class="dice-hint" id="dice-hint">Tap the dice to roll</p>
+    </div>
+    <div class="zone-result" id="zone-result" style="display:none">
+      <div id="zr-badge"></div>
+      <button class="btn-p" style="width:100%" onclick="drawQuestion()">Draw Question 🎯</button>
+    </div>
+  </div>
+
+  <!-- Scores strip -->
+  <div class="scores-strip" id="scores-strip"></div>
+
+  <!-- Action bar -->
+  <div class="action-bar">
+    <div style="width:100%">
+      <p style="font-size:10px;color:var(--txt3);text-align:center;margin-bottom:5px;letter-spacing:.5px">SPECIAL CARD DECK</p>
+      <div style="display:flex;gap:8px">
+        <button class="btn-sp crisis" id="crisis-deck-btn" onclick="manualDrawCard('crisis')" style="flex-direction:column;gap:2px;padding:10px 8px">
+          <span style="font-size:18px">⚡</span>
+          <span style="font-size:11px;font-weight:700">Crisis Deck</span>
+          <span class="deck-count" id="crisis-count" style="font-size:9px;opacity:.8">7 cards left</span>
+        </button>
+        <button class="btn-sp power" id="power-deck-btn" onclick="manualDrawCard('power')" style="flex-direction:column;gap:2px;padding:10px 8px">
+          <span style="font-size:18px">⭐</span>
+          <span style="font-size:11px;font-weight:700">Power-Up Deck</span>
+          <span class="deck-count" id="power-count" style="font-size:9px;opacity:.8">7 cards left</span>
+        </button>
+        <button class="btn-sp" onclick="openHowTo('screen-board')" style="background:var(--z1d);color:var(--z1);border-color:var(--z1);flex-direction:column;gap:2px;padding:10px 8px;max-width:64px">
+          <span style="font-size:18px">❓</span>
+          <span style="font-size:10px;font-weight:700">Rules</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ CARD DRAW OVERLAY ══════════════ -->
+<div id="card-overlay" class="card-draw-overlay" style="display:none">
+  <div class="cdo-inner" onclick="event.stopPropagation()">
+
+    <!-- Face-down card (before flip) -->
+    <div class="card-facedown" id="card-facedown">
+      <div class="cfd-inner" id="cfd-inner">
+        <div class="cfd-front" id="cfd-front">⚡</div>
+        <div class="cfd-label" id="cfd-label">CRISIS CARD</div>
+      </div>
+    </div>
+
+    <!-- Revealed card (after flip) -->
+    <div class="cdo-card crisis" id="cdo-card" style="display:none">
+      <div class="cdo-type crisis" id="cdo-type">⚡ CRISIS CARD</div>
+      <div class="cdo-icon" id="cdo-icon">📉</div>
+      <div class="cdo-title crisis" id="cdo-title">Economic Crisis</div>
+      <div class="cdo-desc" id="cdo-desc">Sales drop by 30%</div>
+      <div class="cdo-eff crisis" id="cdo-eff">–RM 1,500</div>
+      <div class="cdo-team" id="cdo-team">Affects: Team Alpha</div>
+    </div>
+
+    <!-- Who triggered info -->
+    <div class="cdo-triggered" id="cdo-triggered" style="display:none">
+      <div id="cdo-trigger-txt"></div>
+      <button class="btn-p" style="width:100%;margin-top:.75rem" onclick="applyCard()">Apply Effect &amp; Continue →</button>
+      <button class="btn-ghost" style="width:100%;margin-top:6px" onclick="dismissOverlay()">Skip (host only)</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════ QUESTION ══════════════ -->
+<div id="screen-question" class="screen">
+  <div class="q-hdr">
+    <div id="q-zbadge" class="qz-badge qz1">🖥 Technology</div>
+    <div class="q-tw">
+      <div class="q-timer" id="q-timer">30</div>
+      <div class="q-tbar"><div class="q-tfill" id="q-tfill" style="width:100%"></div></div>
+    </div>
+  </div>
+  <div class="q-meta">
+    <span class="q-ltag easy" id="q-ltag">Easy</span>
+    <span class="q-reward" id="q-reward">Reward: RM 200 | Penalty: RM 100</span>
+  </div>
+  <div class="q-body">
+    <p class="q-text" id="q-text">Question loading...</p>
+    <div class="q-opts" id="q-opts"></div>
+  </div>
+  <div class="q-fb" id="q-fb" style="display:none">
+    <div class="qf-icon" id="qf-icon"></div>
+    <h3 class="qf-title" id="qf-title"></h3>
+    <p class="qf-desc" id="qf-desc"></p>
+    <p class="qf-correct" id="qf-correct"></p>
+    <button class="btn-p fw" onclick="nextTurn()">Next Turn →</button>
+  </div>
+</div>
+
+<!-- ══════════════ LEADERBOARD ══════════════ -->
+<div id="screen-lb" class="screen">
+  <div class="top-bar">
+    <button class="btn-back" onclick="goTo('screen-board')">← Board</button>
+    <span class="top-title">Leaderboard</span>
+    <span class="rpill" id="lb-round">Round 1/3</span>
+  </div>
+  <div class="scr-body">
+    <div class="lb-list" id="lb-list"></div>
+    <div class="scl">
+      <h3>Score Categories</h3>
+      <div class="sl-row"><span class="sl-dot" style="background:#3B82F6"></span><span>Total Cash</span></div>
+      <div class="sl-row"><span class="sl-dot" style="background:#10B981"></span><span>Correct Answers</span></div>
+      <div class="sl-row"><span class="sl-dot" style="background:#F59E0B"></span><span>Business Survival</span></div>
+      <div class="sl-row"><span class="sl-dot" style="background:#EC4899"></span><span>Teamwork Score</span></div>
+    </div>
+    <button class="btn-danger" onclick="endGame()">End Game &amp; Final Results</button>
+  </div>
+</div>
+
+<!-- ══════════════ END ══════════════ -->
+<div id="screen-end" class="screen">
+  <div style="position:relative"><div class="confetti-box" id="conf-box"></div></div>
+  <div class="scr-body">
+    <div class="wb">
+      <div class="wb-crown">👑</div>
+      <div class="wb-av" id="wb-av">T1</div>
+      <h2 class="wb-name" id="wb-name">Team Alpha</h2>
+      <p class="wb-cash" id="wb-cash">RM 8,500</p>
+      <p class="wb-lbl">WINNER</p>
+    </div>
+    <div class="sec-lbl" style="margin-top:1.5rem">Final Rankings</div>
+    <div class="lb-list" id="final-lb"></div>
+    <div class="end-stats" id="end-stats"></div>
+    <button class="btn-p fw" onclick="restartGame()">Play Again 🎲</button>
+    <button class="btn-ghost" onclick="goTo('screen-splash')">Main Menu</button>
+  </div>
+</div>
+
+
+<!-- ══════════════ HOST LOGIN MODAL ══════════════ -->
+<div id="host-login-modal" style="display:none;position:fixed;inset:0;background:rgba(15,35,64,.88);z-index:9995;align-items:center;justify-content:center;backdrop-filter:blur(6px)">
+  <div style="background:#fff;border-radius:20px;padding:2rem 1.5rem;width:88%;max-width:340px;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,.25)">
+    <div style="font-size:40px;margin-bottom:.75rem">🔒</div>
+    <h2 style="font-size:20px;font-weight:900;color:#1A202C;margin-bottom:.35rem">Lecturer Access</h2>
+    <p style="font-size:13px;color:#718096;margin-bottom:1.25rem;line-height:1.5">Enter the lecturer PIN to access<br>game host controls</p>
+    <input type="password" id="host-pin-input" placeholder="Enter PIN"
+      maxlength="6"
+      style="width:100%;background:#F7FAFC;border:3px solid #CBD5E0;border-radius:12px;font-size:28px;font-weight:900;text-align:center;letter-spacing:8px;padding:14px 8px;outline:none;font-family:Arial,Helvetica,sans-serif;margin-bottom:.75rem"
+      onkeydown="if(event.key==='Enter')checkHostPin()"
+    />
+    <div style="display:flex;gap:8px">
+      <button onclick="checkHostPin()"
+        style="flex:1;background:linear-gradient(135deg,#1D6FA4,#1E3A5F);color:#fff;border:none;border-radius:10px;padding:13px;font-size:15px;font-weight:800;cursor:pointer;font-family:Arial,Helvetica,sans-serif">
+        ✅ Enter
+      </button>
+      <button onclick="closeHostLogin()"
+        style="flex:1;background:#F7FAFC;color:#4A5568;border:2px solid #CBD5E0;border-radius:10px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;font-family:Arial,Helvetica,sans-serif">
+        Cancel
+      </button>
+    </div>
+    <p style="font-size:13px;color:#DC2626;font-weight:700;margin-top:.75rem;min-height:18px" id="host-pin-err"></p>
+    <p style="font-size:11px;color:#A0AEC0;margin-top:.5rem">Default PIN: <strong>1234</strong></p>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<script>
+'use strict';
+
+/* ═══════════════════════════════════════════════
+   DATA – Question Bank, Crisis & Power Cards
+═══════════════════════════════════════════════ */
+const ZONES = [
+  {id:1,name:'Zone 1 – Technology Investment',short:'Technology',icon:'🖥',zc:'qz1'},
+  {id:2,name:'Zone 2 – Islamic Business Compliance',short:'Islamic Biz',icon:'☪',zc:'qz2'},
+  {id:3,name:'Zone 3 – Business Development',short:'Biz Dev',icon:'📈',zc:'qz3'},
+  {id:4,name:'Zone 4 – Cash Flow',short:'Cash Flow',icon:'💰',zc:'qz4'},
+];
+
+const QUESTIONS = {
+  1:[
+    {level:'Easy',d:'all',reward:200,q:'What does "e-commerce" stand for?',opts:['Electronic commerce','Enhanced commerce','Extended commerce','External commerce'],ans:0,exp:'E-commerce = Electronic Commerce – buying and selling goods or services over the internet.'},
+    {level:'Easy',d:'all',reward:200,q:'What is a QR code primarily used for in business?',opts:['Quick data scanning & linking','Quality rating system','Quantum records','Queue reduction'],ans:0,exp:'QR codes allow smartphones to instantly scan and access information, links or payments.'},
+    {level:'Easy',d:'all',reward:200,q:'Which of these is an example of digital marketing?',opts:['Social media advertising','Printing flyers','Radio advertisements','Billboard signs'],ans:0,exp:'Digital marketing promotes products using online channels like social media, email, and websites.'},
+    {level:'Medium',d:'all',reward:400,q:'Which technology is used for contactless payments in Islamic fintech?',opts:['NFC (Near-Field Communication)','Bluetooth 4.0','Wi-Fi Direct','Infrared'],ans:0,exp:'NFC enables secure contactless payments – widely adopted in Malaysian Islamic fintech apps.'},
+    {level:'Medium',d:'all',reward:400,q:'What does ERP stand for in business technology?',opts:['Enterprise Resource Planning','Electronic Retail Processing','Extended Revenue Platform','Enhanced Reporting Protocol'],ans:0,exp:'ERP integrates all core business processes (finance, HR, supply chain) into one system.'},
+    {level:'Medium',d:'all',reward:400,q:'What is "cloud computing" primarily used for in business?',opts:['Storing & accessing data via the internet','Predicting weather for logistics','Managing factory machines','Improving radio signals'],ans:0,exp:'Cloud computing lets businesses store and access data and applications over the internet, reducing IT costs.'},
+    {level:'Hard',d:'all',reward:800,q:'A startup invests RM 10,000 in AI inventory management. It reduces wastage by 25% of RM 8,000 monthly cost. How many months to break even?',opts:['3 months','5 months','6 months','8 months'],ans:1,exp:'Break-even = RM10,000 ÷ (25% × RM8,000) = RM10,000 ÷ RM2,000 = 5 months.'},
+    {level:'Hard',d:'all',reward:800,q:'A business spends RM 50,000 on an e-commerce platform and generates RM 90,000 revenue with RM 50,000 costs after 1 year. What is the ROI?',opts:['40%','60%','80%','100%'],ans:2,exp:'ROI = (Net Profit / Investment) × 100 = (RM40,000 / RM50,000) × 100 = 80%.'},
+    {level:'Hard',d:'all',reward:800,q:'How does Big Data analytics create competitive advantage?',opts:['By replacing all employees','By identifying patterns for data-driven decisions','By automatically generating revenue','By eliminating all costs'],ans:1,exp:'Big Data analytics processes large datasets to find patterns, enabling smarter strategic decisions.'},
+  ],
+  2:[
+    {level:'Easy',d:'all',reward:200,q:'What does "halal" mean in Islamic business?',opts:['Permissible under Islamic law','Expensive premium products','Organic certification','Government-approved only'],ans:0,exp:'"Halal" is Arabic for permissible/lawful under Islamic Shariah – applied to food, finance, and business.'},
+    {level:'Easy',d:'all',reward:200,q:'What does "haram" mean in Islamic business?',opts:['Highly profitable','Forbidden under Islamic law','A Malaysian business license','Environmentally friendly'],ans:1,exp:'"Haram" means forbidden or prohibited under Islamic law – businesses must avoid haram activities.'},
+    {level:'Easy',d:'all',reward:200,q:'Which body officially certifies halal products in Malaysia?',opts:['JAKIM','MIDA','EPF','Bursa Malaysia'],ans:0,exp:'JAKIM (Jabatan Kemajuan Islam Malaysia) is Malaysia\'s official halal certification authority.'},
+    {level:'Medium',d:'all',reward:400,q:'Which is PROHIBITED (haram) in Islamic finance?',opts:['Riba (interest/usury)','Murabahah contracts','Zakat contributions','Musharakah partnership'],ans:0,exp:'Riba (interest/usury) is strictly forbidden in Islam. Islamic finance uses profit-sharing instead.'},
+    {level:'Medium',d:'all',reward:400,q:'What is "Murabahah" in Islamic banking?',opts:['Cost-plus financing (bank buys & resells at profit)','Interest-based loan','Charity donation','Speculative trading'],ans:0,exp:'Murabahah is a Shariah-compliant cost-plus sale where the bank buys an asset and sells it at a disclosed profit margin.'},
+    {level:'Medium',d:'all',reward:400,q:'What is "Musharakah" in Islamic business?',opts:['Partnership with shared profit and loss','Guaranteed fixed return','Government subsidy','Food certification type'],ans:0,exp:'Musharakah is a partnership where all parties share profits AND losses based on capital contribution.'},
+    {level:'Hard',d:'all',reward:800,q:'A company earns RM 50,000 profit. If the zakat rate is 2.5%, what is the zakat payable?',opts:['RM 500','RM 1,250','RM 2,500','RM 5,000'],ans:1,exp:'Zakat = 2.5% × RM 50,000 = RM 1,250. Zakat on business income applies when profit reaches nisab threshold.'},
+    {level:'Hard',d:'all',reward:800,q:'What does "Gharar" mean and why is it prohibited in Islamic contracts?',opts:['Profit-sharing – reduces returns','Excessive uncertainty – prohibited to ensure fairness','Price negotiation – fixes market rates','Interest – exploits borrowers'],ans:1,exp:'Gharar means excessive uncertainty or ambiguity in contracts. Prohibited to prevent exploitation and ensure fairness.'},
+    {level:'Hard',d:'all',reward:800,q:'How does Takaful differ from conventional insurance?',opts:['Higher premiums, guaranteed returns','Based on mutual assistance, avoids riba and maysir','Only for government employees','Requires annual JAKIM recertification'],ans:1,exp:'Takaful is Islamic insurance based on mutual help (ta\'awun) – participants contribute to a shared fund, avoiding interest and gambling.'},
+  ],
+  3:[
+    {level:'Easy',d:'all',reward:200,q:'What is a "business plan" primarily used for?',opts:['Guiding business goals and strategy','Tracking employee hours','Recording daily sales only','Applying for a passport'],ans:0,exp:'A business plan outlines goals, strategies, market analysis, and financial projections – essential for growth and funding.'},
+    {level:'Easy',d:'all',reward:200,q:'What is a USP in business?',opts:['Unique Selling Proposition','Universal Sales Price','Unified Service Plan','User Support Platform'],ans:0,exp:'USP = Unique Selling Proposition – what makes your product distinctly better or different from competitors.'},
+    {level:'Easy',d:'all',reward:200,q:'Why do businesses conduct market research?',opts:['To understand customers and trends','To avoid paying taxes','To reduce employees','To eliminate competition'],ans:0,exp:'Market research gathers data about customers, competitors, and trends to support informed business decisions.'},
+    {level:'Medium',d:'all',reward:400,q:'Which marketing strategy targets customers who already visited your website?',opts:['Retargeting/Remarketing','Cold calling','Billboard advertising','Newspaper ads'],ans:0,exp:'Retargeting shows ads to previous website visitors, re-engaging warm prospects to improve conversion rates.'},
+    {level:'Medium',d:'all',reward:400,q:'Which growth strategy involves entering a new market with an existing product?',opts:['Market development','Market penetration','Product development','Diversification'],ans:0,exp:'Market development = expanding into new geographic or demographic markets with an existing product.'},
+    {level:'Medium',d:'all',reward:400,q:'What does SWOT stand for in business analysis?',opts:['Strengths, Weaknesses, Opportunities, Threats','Sales, Workers, Operations, Technology','Strategy, Workflow, Objectives, Targets','Systems, Website, Output, Tactics'],ans:0,exp:'SWOT analysis evaluates internal Strengths & Weaknesses and external Opportunities & Threats.'},
+    {level:'Hard',d:'all',reward:800,q:'A business has revenue of RM 120,000 and total costs of RM 95,000. What is the profit margin?',opts:['15.8%','20.8%','25.0%','18.2%'],ans:1,exp:'Profit margin = (RM25,000 / RM120,000) × 100 = 20.83% ≈ 20.8%.'},
+    {level:'Hard',d:'all',reward:800,q:'What is the core concept of a "Blue Ocean Strategy"?',opts:['Compete aggressively in saturated markets','Create uncontested market space making competition irrelevant','Reduce prices below all competitors','Copy the most successful competitor'],ans:1,exp:'Blue Ocean Strategy creates new, uncontested market space through simultaneous differentiation and low cost.'},
+    {level:'Hard',d:'all',reward:800,q:'How is Customer Lifetime Value (CLV) most useful for strategy?',opts:['Determining customer acquisition and retention spend','Setting catalogue prices','Calculating annual hires','Measuring website traffic'],ans:0,exp:'CLV = Average Purchase Value × Purchase Frequency × Customer Lifespan. Guides marketing budget allocation.'},
+  ],
+  4:[
+    {level:'Easy',d:'all',reward:200,q:'What is "cash flow" in a business context?',opts:['Movement of money in and out','Bank account balance only','Profit before tax','Total annual revenue'],ans:0,exp:'Cash flow = the movement of money into and out of a business. Positive cash flow = more in than out.'},
+    {level:'Easy',d:'all',reward:200,q:'What does "accounts receivable" mean?',opts:['Money owed TO the business','Money the business owes','Monthly salary','Loan repayments'],ans:0,exp:'Accounts receivable is money customers owe the business for goods/services purchased on credit – it\'s an asset.'},
+    {level:'Easy',d:'all',reward:200,q:'Which financial statement shows revenues and expenses over a period?',opts:['Income statement (P&L)','Balance sheet','Cash flow statement','Statement of equity'],ans:0,exp:'The income statement (profit & loss) shows revenues and expenses over a specific period, revealing net profit or loss.'},
+    {level:'Medium',d:'all',reward:400,q:'A business has RM 20,000 cash inflow and RM 23,000 cash outflow. What is the net cash flow?',opts:['–RM 3,000','RM 3,000','–RM 43,000','RM 43,000'],ans:0,exp:'Net cash flow = Inflow – Outflow = RM20,000 – RM23,000 = –RM3,000 (negative cash flow).'},
+    {level:'Medium',d:'all',reward:400,q:'What is the working capital if current assets are RM 80,000 and current liabilities are RM 50,000?',opts:['RM 40,000','RM 25,000','RM 30,000','RM 130,000'],ans:2,exp:'Working capital = Current Assets – Current Liabilities = RM80,000 – RM50,000 = RM30,000.'},
+    {level:'Medium',d:'all',reward:400,q:'What is a "favourable budget variance"?',opts:['Actual costs exceed budget','Revenue less than budgeted','Actual performance better than budget','Budget approved by management'],ans:2,exp:'A favourable variance means actual performance was better than planned (lower costs or higher revenue than budgeted).'},
+    {level:'Hard',d:'all',reward:800,q:'Current assets = RM 80,000, current liabilities = RM 50,000. What is the current ratio?',opts:['1.2','1.5','1.6','0.6'],ans:2,exp:'Current ratio = RM80,000 ÷ RM50,000 = 1.6. Above 1.0 means the business can cover short-term obligations.'},
+    {level:'Hard',d:'all',reward:800,q:'A company has RM 250,000 total debt and RM 100,000 equity. What does a debt-to-equity ratio of 2.5 indicate?',opts:['Company is highly leveraged with significant debt','Company has more equity than debt','Company is at ideal leverage','Company has no financial risk'],ans:0,exp:'D/E ratio = RM250,000 / RM100,000 = 2.5, meaning RM2.50 of debt per RM1 of equity – highly leveraged.'},
+    {level:'Hard',d:'all',reward:800,q:'How does Net Present Value (NPV) help evaluate investments?',opts:['Measures how fast a product sells','Discounts future cash flows to present value to assess profitability','Calculates tax obligations','Tracks employee productivity'],ans:1,exp:'NPV discounts future cash flows to today\'s value. Positive NPV = value created; negative NPV = value destroyed.'},
+  ],
+};
+
+const CRISIS_CARDS = [
+  {title:'Economic Crisis',icon:'📉',desc:'Market downturn! Sales drop by 30%.',eff:(t,s)=>{const d=Math.round(t.cash*.3);t.cash=Math.max(0,t.cash-d);t.survival=Math.max(0,t.survival-10);return`-RM ${d.toLocaleString()} (30% of cash)`;},col:'#EF4444'},
+  {title:'Cash Shortage',icon:'💸',desc:'Liquidity crisis! Must borrow RM 1,000.',eff:(t,s)=>{t.cash=Math.max(0,t.cash-1000);return'-RM 1,000 (emergency loan)';},col:'#EF4444'},
+  {title:'Technology Failure',icon:'💻',desc:'System crash! Pay RM 800 repair cost.',eff:(t,s)=>{t.cash=Math.max(0,t.cash-800);t.survival=Math.max(0,t.survival-5);return'-RM 800 (repair cost)';},col:'#EF4444'},
+  {title:'Supplier Delay',icon:'🚚',desc:'Supplier delayed! Lose RM 500 in sales.',eff:(t,s)=>{t.cash=Math.max(0,t.cash-500);return'-RM 500 (lost sales)';},col:'#EF4444'},
+  {title:'Compliance Issue',icon:'⚠️',desc:'Islamic rule violated! Pay RM 1,200 penalty.',eff:(t,s)=>{t.cash=Math.max(0,t.cash-1200);t.survival=Math.max(0,t.survival-10);return'-RM 1,200 penalty, –10 survival';},col:'#EF4444'},
+  {title:'Market Competition',icon:'⚔️',desc:'Competitor undercuts you! Lose 15% revenue.',eff:(t,s)=>{const d=Math.round(t.cash*.15);t.cash=Math.max(0,t.cash-d);return`-RM ${d.toLocaleString()} (15% lost)`;},col:'#EF4444'},
+  {title:'Staff Turnover',icon:'👥',desc:'Key employee resigned! Pay RM 600 recruitment.',eff:(t,s)=>{t.cash=Math.max(0,t.cash-600);t.teamwork=Math.max(0,t.teamwork-5);return'-RM 600, –5 teamwork';},col:'#EF4444'},
+];
+
+const POWER_CARDS = [
+  {title:'Government Grant',icon:'🏛️',desc:'SME grant approved! Receive RM 1,000.',eff:(t,s)=>{t.cash+=1000;return'+RM 1,000 (grant)';},col:'#10B981'},
+  {title:'Marketing Boost',icon:'📣',desc:'Viral campaign! Sales surge by 20%.',eff:(t,s)=>{const g=Math.round(t.cash*.2);t.cash+=g;return`+RM ${g.toLocaleString()} (20% boost)`;},col:'#10B981'},
+  {title:'Good Financial Planning',icon:'📊',desc:'Avoid your next penalty automatically.',eff:(t,s)=>{if(s&&s.avoidPenalty)s.avoidPenalty[s.curTeam]=true;return'🛡️ Penalty shield activated!';},col:'#10B981'},
+  {title:'Technology Upgrade',icon:'🚀',desc:'Double reward for next correct answer!',eff:(t,s)=>{if(s&&s.techDouble)s.techDouble[s.curTeam]=true;return'🚀 Double reward on next correct answer';},col:'#10B981'},
+  {title:'Halal Compliance Bonus',icon:'✅',desc:'JAKIM certified! Earn RM 500 bonus.',eff:(t,s)=>{t.cash+=500;t.survival=Math.min(100,t.survival+5);return'+RM 500, +5 survival';},col:'#10B981'},
+  {title:'Export Opportunity',icon:'🌏',desc:'International buyer found! +RM 1,500.',eff:(t,s)=>{t.cash+=1500;return'+RM 1,500 (export)';},col:'#10B981'},
+  {title:'Investor Interest',icon:'💼',desc:'Angel investor! Receive RM 2,000 funding.',eff:(t,s)=>{t.cash+=2000;t.teamwork=Math.min(100,t.teamwork+10);return'+RM 2,000, +10 teamwork';},col:'#10B981'},
+];
+
+/* ═══════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════ */
+const S = {
+  cfg:{maxRounds:3,roundDuration:900,level:'diploma',roomCode:''},
+  teams:[],
+  curTeam:0,
+  round:1,
+  timeLeft:900,
+  curZone:null,
+  curQ:null,
+  pendingCard:null,
+  pendingCardType:null,
+  crisisDeck:[],powerDeck:[],crisisIdx:0,powerIdx:0,
+  isHost:true,playerName:'',myTeamIdx:0,
+  avoidPenalty:[false,false,false,false],
+  techDouble:[false,false,false,false],
+  diceRolled:false,
+  gameTimer:null,
+  qTimer:null,
+  qTimeLeft:30,
+  totAnswered:[0,0,0,0],
+  totCorrect:[0,0,0,0],
+  get team(){ return this.teams[this.curTeam]; },
+  fmt(n){ return 'RM '+Math.round(n).toLocaleString(); },
+  rand(a){ return a[Math.floor(Math.random()*a.length)]; },
+  genCode(){ const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let r='BQ-';for(let i=0;i<4;i++)r+=c[Math.floor(Math.random()*c.length)];return r; },
+  ranked(){ return [...this.teams].map((t,i)=>({...t,i})).sort((a,b)=>b.cash-a.cash||b.correct-a.correct); },
+  qs(zoneId){ return QUESTIONS[zoneId]||[]; },
+};
+
+const TCOLORS=['#3B82F6','#10B981','#F59E0B','#EC4899'];
+const TBGS=['rgba(59,130,246,.15)','rgba(16,185,129,.15)','rgba(245,158,11,.15)','rgba(236,72,153,.15)'];
+const TLBLS=['T1','T2','T3','T4'];
+
+/* ═══════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════ */
+let curScreen='screen-splash';
+let howtoFrom='screen-board';
+
+function openHowTo(from){
+  howtoFrom=from||'screen-board';
+  goTo('screen-howto');
+}
+
+function showHTab(btn,panelId){
+  document.querySelectorAll('.htab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.htab-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(panelId).classList.add('active');
+}
+function goTo(id){
+  const prev=document.getElementById(curScreen);
+  const next=document.getElementById(id);
+  if(!next)return;
+  if(prev)prev.classList.remove('active');
+  next.classList.add('active');
+  curScreen=id;
+  if(id==='screen-lb'){ renderLb('lb-list'); document.getElementById('lb-round').textContent='Round '+S.round+'/'+S.cfg.maxRounds; }
+  if(id==='screen-board'){ renderScores(); }
+}
+
+/* ═══════════════════════════════════════════════
+   SETUP HELPERS
+═══════════════════════════════════════════════ */
+function selOpt(btn,groupId,key){
+  document.querySelectorAll('#'+groupId+' .ropt').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+  const v=btn.dataset.v;
+  if(key==='maxRounds') S.cfg.maxRounds=parseInt(v);
+  else if(key==='roundDuration') S.cfg.roundDuration=parseInt(v);
+  else if(key==='level') S.cfg.level=v;
+}
+
+function fmtCode(el){
+  let v=el.value.replace(/[^A-Za-z0-9]/g,'').toUpperCase();
+  if(v.startsWith('BQ')) v='BQ-'+v.slice(2).replace(/-/g,'').slice(0,4);
+  else if(v.length>2) v='BQ-'+v.slice(0,4);
+  el.value=v;
+}
+
+function copyCode(){
+  const c=document.getElementById('lobby-code').textContent;
+  if(navigator.clipboard){navigator.clipboard.writeText(c).then(()=>toast('✅ Code copied: '+c+' — paste it to students!'));}
+  else toast(c);
+}
+
+function shareCode(){
+  const code=document.getElementById('lobby-code').textContent;
+  /* Use the FULL URL including ?room=...&data=... so students get game data automatically */
+  const fullUrl=window.location.href;
+  const text='Join my BizQuest game!\n\nRoom Code: '+code+'\n\nOpen this link on your phone, tap "Join a Game", enter the code and pick your team:\n'+fullUrl;
+  if(navigator.share){
+    navigator.share({title:'BizQuest — Room '+code,text,url:fullUrl}).catch(()=>{});
+  } else {
+    if(navigator.clipboard){navigator.clipboard.writeText(text).then(()=>toast('✅ Link copied! Paste in WhatsApp or Telegram'));}
+    else toast('Room Code: '+code);
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════ */
+function toast(msg,ms=2200){
+  const old=document.getElementById('bq-t');if(old)old.remove();
+  const el=document.createElement('div');el.id='bq-t';el.textContent=msg;
+  Object.assign(el.style,{position:'fixed',bottom:'90px',left:'50%',transform:'translateX(-50%)',
+    background:'rgba(20,25,45,.96)',color:'#F0F2FF',border:'1px solid rgba(255,255,255,.15)',
+    borderRadius:'10px',padding:'9px 16px',fontSize:'13px',zIndex:'9999',
+    maxWidth:'300px',textAlign:'center',backdropFilter:'blur(8px)'});
+  document.body.appendChild(el);setTimeout(()=>el.remove(),ms);
+}
+
+/* ═══════════════════════════════════════════════
+   CREATE ROOM
+═══════════════════════════════════════════════ */
+function createRoom(){
+  const names=[
+    document.getElementById('n1').value.trim()||'Team Alpha',
+    document.getElementById('n2').value.trim()||'Team Beta',
+    document.getElementById('n3').value.trim()||'Team Gamma',
+    document.getElementById('n4').value.trim()||'Team Delta',
+  ];
+  S.cfg.roomCode=S.genCode();
+  S.teams=names.map((name,i)=>({name,cash:5000,correct:0,survival:100,teamwork:80}));
+  S.avoidPenalty=[false,false,false,false];
+  S.techDouble=[false,false,false,false];
+  S.totAnswered=[0,0,0,0];S.totCorrect=[0,0,0,0];
+  S.curTeam=0;S.round=1;
+  S.isHost=true;
+
+  /* Save full game state to localStorage so students can load it via room code */
+  const stateToSave={
+    code:S.cfg.roomCode,
+    cfg:{maxRounds:S.cfg.maxRounds,roundDuration:S.cfg.roundDuration,level:S.cfg.level},
+    teams:S.teams,
+    createdAt:Date.now()
+  };
+  try{ localStorage.setItem('bq_room_'+S.cfg.roomCode, JSON.stringify(stateToSave)); }catch(e){}
+
+  /* Encode FULL game data in URL so students get everything just from the link */
+  try{
+    const encoded=btoa(JSON.stringify(stateToSave));
+    history.replaceState(null,'','?room='+S.cfg.roomCode+'&data='+encoded);
+  }catch(e){
+    try{ history.replaceState(null,'','?room='+S.cfg.roomCode); }catch(e2){}
+  }
+
+  document.getElementById('lobby-code').textContent=S.cfg.roomCode;
+  const hint=document.getElementById('lobby-code-hint');if(hint)hint.textContent=S.cfg.roomCode;
+  document.getElementById('cfg-rounds').textContent=S.cfg.maxRounds;
+  document.getElementById('cfg-dur').textContent=(S.cfg.roundDuration/60)+' min';
+  const lv=S.cfg.level;
+  document.getElementById('cfg-lvl').textContent=lv.charAt(0).toUpperCase()+lv.slice(1);
+
+  renderLobbyPlayers();
+  goTo('screen-lobby');
+}
+
+function renderLobbyPlayers(){
+  const pl=document.getElementById('lobby-players');
+  if(!pl)return;
+  pl.innerHTML=S.teams.map((t,i)=>`
+    <div class="lpc">
+      <div class="lpc-av" style="background:${TBGS[i]};color:${TCOLORS[i]}">${TLBLS[i]}</div>
+      <div><div class="lpc-name">${t.name}</div><div class="lpc-status">✓ Ready</div></div>
+      <div class="lpc-cash">${S.fmt(t.cash)}</div>
+    </div>`).join('');
+}
+
+/* ═══════════════════════════════════════════════
+   LOAD TEAMS WHEN CODE IS TYPED
+   Called live as student types the room code.
+   Shows team buttons as soon as a valid code found.
+═══════════════════════════════════════════════ */
+let _joinSelectedTeam=null; // 0-3 index of selected team
+
+function loadTeamsForCode(rawVal){
+  const code=rawVal.trim().toUpperCase().replace(/[^A-Z0-9-]/g,'');
+  const section=document.getElementById('join-team-section');
+  const nameSection=document.getElementById('join-name-section');
+  const grid=document.getElementById('join-team-grid');
+  const err=document.getElementById('join-err');
+  _joinSelectedTeam=null;
+  if(nameSection)nameSection.style.display='none';
+  err.textContent='';
+
+  /* Show teams as soon as code looks valid (BQ- + 4 chars = 7) */
+  if(code.length<7){ section.style.display='none'; return; }
+
+  /* Teams are always fixed — show them immediately without needing server data */
+  const gameData=findGameData(code);
+  const teamNames=gameData
+    ? gameData.teams.map(t=>t.name)
+    : ['Team Alpha','Team Beta','Team Gamma','Team Delta'];
+
+  const TEAM_COLORS=['#1D6FA4','#166534','#92400E','#86198F'];
+  const TEAM_BGS=['#DBEAFE','#DCFCE7','#FEF3C7','#FAE8FF'];
+  const TEAM_BORDERS=['#93C5FD','#86EFAC','#FCD34D','#E9D5FF'];
+  const TEAM_ICONS=['🔵','🟢','🟡','🟣'];
+
+  section.style.display='block';
+  grid.innerHTML=teamNames.map((name,i)=>`
+    <button onclick="selectTeam(${i})" id="team-btn-${i}"
+      style="background:${TEAM_BGS[i]};border:3px solid ${TEAM_BORDERS[i]};border-radius:16px;padding:1.25rem .75rem;cursor:pointer;transition:all .15s;font-family:Arial,Helvetica,sans-serif;text-align:center;width:100%">
+      <div style="font-size:36px;margin-bottom:.5rem">${TEAM_ICONS[i]}</div>
+      <div style="font-size:17px;font-weight:900;color:${TEAM_COLORS[i]};margin-bottom:.25rem">${name}</div>
+      <div style="font-size:12px;font-weight:700;color:${TEAM_COLORS[i]};opacity:.7">Starting: RM 5,000</div>
+      <div id="team-status-${i}" style="font-size:12px;margin-top:.5rem;font-weight:700;color:#718096">Tap to select</div>
+    </button>`).join('');
+}
+
+function selectTeam(idx){
+  _joinSelectedTeam=idx;
+  /* Highlight selected, grey out others */
+  const TEAM_COLORS=['#1D6FA4','#166534','#92400E','#86198F'];
+  const TEAM_BGS=['#DBEAFE','#DCFCE7','#FEF3C7','#FAE8FF'];
+  const TEAM_BORDERS=['#93C5FD','#86EFAC','#FCD34D','#E9D5FF'];
+  for(let i=0;i<4;i++){
+    const btn=document.getElementById('team-btn-'+i);
+    const st=document.getElementById('team-status-'+i);
+    if(!btn)continue;
+    if(i===idx){
+      btn.style.border='3px solid '+TEAM_COLORS[i];
+      btn.style.background=TEAM_BGS[i];
+      btn.style.boxShadow='0 0 0 3px '+TEAM_COLORS[i]+'40';
+      btn.style.transform='scale(1.04)';
+      if(st){st.textContent='✅ Selected!';st.style.color=TEAM_COLORS[i];}
+    } else {
+      btn.style.border='3px solid #E2E8F0';
+      btn.style.background='#F7FAFC';
+      btn.style.boxShadow='none';
+      btn.style.transform='scale(1)';
+      if(st){st.textContent='Tap to join';st.style.color='#718096';}
+    }
+  }
+  /* Show name input and confirm button */
+  const ns=document.getElementById('join-name-section');
+  if(ns){ ns.style.display='block'; }
+  const ni=document.getElementById('join-name');
+  if(ni){ ni.focus(); }
+}
+
+function findGameData(code){
+  /* Source 1: in-memory (same device as host) */
+  if(S.cfg.roomCode && code===S.cfg.roomCode){
+    return { code:S.cfg.roomCode, cfg:{maxRounds:S.cfg.maxRounds,roundDuration:S.cfg.roundDuration,level:S.cfg.level}, teams:S.teams };
+  }
+  /* Source 2: URL ?data= param (encoded by host when they Share Link) */
+  try{
+    const params=new URLSearchParams(window.location.search);
+    const urlCode=params.get('room');
+    const urlData=params.get('data');
+    if(urlCode && urlCode.toUpperCase()===code && urlData){
+      const decoded=JSON.parse(atob(urlData));
+      if(decoded && decoded.code===code) return decoded;
+    }
+  }catch(e){}
+  /* Source 3: localStorage (same browser/device, fallback) */
+  try{
+    const raw=localStorage.getItem('bq_room_'+code);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return null;
+}
+
+function applyGameData(code,gameData,teamIdx,playerName){
+  if(S.cfg.roomCode!==code){
+    S.cfg.roomCode=gameData.code;
+    S.cfg.maxRounds=gameData.cfg.maxRounds;
+    S.cfg.roundDuration=gameData.cfg.roundDuration;
+    S.cfg.level=gameData.cfg.level;
+    S.teams=gameData.teams;
+    S.avoidPenalty=[false,false,false,false];
+    S.techDouble=[false,false,false,false];
+    S.totAnswered=[0,0,0,0];S.totCorrect=[0,0,0,0];
+    S.curTeam=0;S.round=1;
+  }
+  S.isHost=false;
+  S.myTeamIdx=teamIdx;
+  S.playerName=playerName||S.teams[teamIdx].name;
+}
+
+/* ═══════════════════════════════════════════════
+   JOIN ROOM — called when student taps confirm
+═══════════════════════════════════════════════ */
+function joinRoom(){
+  const code=document.getElementById('join-code').value.trim().toUpperCase().replace(/[^A-Z0-9-]/g,'');
+  const nameInput=document.getElementById('join-name');
+  const name=(nameInput?nameInput.value.trim():'');
+  const err=document.getElementById('join-err');
+
+  if(!code||code.length<7){err.textContent='Please enter the full room code (e.g. BQ-AB12).';return;}
+
+  if(_joinSelectedTeam===null){
+    err.textContent='Please tap your team first, then click Join.';
+    const g=document.getElementById('join-team-section');
+    if(g){g.style.outline='3px solid #DC2626';setTimeout(()=>g.style.outline='',1500);}
+    return;
+  }
+
+  err.textContent='';
+
+  /* Try to get full game data from URL or localStorage */
+  let gameData=findGameData(code);
+
+  /* If no game data found — create a default game state so student can still join.
+     The host controls the actual game; students just need to be in the lobby. */
+  if(!gameData){
+    gameData={
+      code:code,
+      cfg:{maxRounds:3,roundDuration:900,level:'diploma'},
+      teams:[
+        {name:'Team Alpha',cash:5000,correct:0,survival:100,teamwork:80},
+        {name:'Team Beta', cash:5000,correct:0,survival:100,teamwork:80},
+        {name:'Team Gamma',cash:5000,correct:0,survival:100,teamwork:80},
+        {name:'Team Delta',cash:5000,correct:0,survival:100,teamwork:80},
+      ]
+    };
+  }
+
+  const teamName=gameData.teams[_joinSelectedTeam].name;
+  const displayName=name||teamName;
+
+  applyGameData(code,gameData,_joinSelectedTeam,displayName);
+
+  /* Update lobby screen */
+  document.getElementById('lobby-code').textContent=code;
+  const hint=document.getElementById('lobby-code-hint');if(hint)hint.textContent=code;
+  document.getElementById('cfg-rounds').textContent=S.cfg.maxRounds;
+  document.getElementById('cfg-dur').textContent=(S.cfg.roundDuration/60)+' min';
+  const lv=S.cfg.level;
+  document.getElementById('cfg-lvl').textContent=lv.charAt(0).toUpperCase()+lv.slice(1);
+  renderLobbyPlayers();
+
+  toast('✅ '+displayName+' joined '+teamName+'!');
+  goTo('screen-lobby');
+}
+
+/* Auto-fill room code if it is in the URL (?room=BQ-XXXX) */
+function checkURLForRoomCode(){
+  try{
+    const params=new URLSearchParams(window.location.search);
+    const code=params.get('room');
+    const data=params.get('data');
+    if(code){
+      /* If URL has embedded data, save it to localStorage as a cache */
+      if(data){
+        try{
+          const decoded=JSON.parse(atob(data));
+          if(decoded && decoded.code){
+            localStorage.setItem('bq_room_'+decoded.code, JSON.stringify(decoded));
+          }
+        }catch(e){}
+      }
+      const input=document.getElementById('join-code');
+      if(input){ input.value=code.toUpperCase(); }
+      loadTeamsForCode(code);
+      goTo('screen-join');
+    }
+  }catch(e){}
+}
+
+/* ═══════════════════════════════════════════════
+   START GAME
+═══════════════════════════════════════════════ */
+function startGame(){
+  S.timeLeft=S.cfg.roundDuration;
+  S.diceRolled=false; S.curZone=null;
+  initDecks();
+  renderTurnCard(); renderScores();
+  document.getElementById('round-pill').textContent='Round '+S.round+'/'+S.cfg.maxRounds;
+  startGameTimer();
+  goTo('screen-board');
+}
+
+/* ═══════════════════════════════════════════════
+   GAME TIMER
+═══════════════════════════════════════════════ */
+function startGameTimer(){
+  clearInterval(S.gameTimer);
+  updateGameTimerDisplay();
+  S.gameTimer=setInterval(()=>{
+    S.timeLeft--;
+    updateGameTimerDisplay();
+    if(S.timeLeft<=0){clearInterval(S.gameTimer);roundEnd();}
+  },1000);
+}
+
+function updateGameTimerDisplay(){
+  const m=Math.floor(S.timeLeft/60),sec=S.timeLeft%60;
+  const el=document.getElementById('g-timer');
+  if(!el)return;
+  el.textContent=m+':'+(sec<10?'0':'')+sec;
+  if(S.timeLeft<=60)el.classList.add('urgent');
+  else el.classList.remove('urgent');
+}
+
+function roundEnd(){
+  toast('⏰ Round '+S.round+' ended!',3000);
+  setTimeout(()=>{
+    if(S.round>=S.cfg.maxRounds){endGame();return;}
+    S.round++;S.timeLeft=S.cfg.roundDuration;S.curTeam=0;S.diceRolled=false;S.curZone=null;
+    document.getElementById('round-pill').textContent='Round '+S.round+'/'+S.cfg.maxRounds;
+    renderTurnCard();renderScores();
+    startGameTimer();
+    goTo('screen-board');
+    toast('🎯 Round '+S.round+' – Go!',2000);
+  },1500);
+}
+
+/* ═══════════════════════════════════════════════
+   RENDER HELPERS
+═══════════════════════════════════════════════ */
+function renderTurnCard(){
+  const t=S.team,i=S.curTeam;
+  const av=document.getElementById('tc-av');
+  av.textContent=TLBLS[i];
+  av.style.background=TBGS[i];
+  av.style.color=TCOLORS[i];
+  document.getElementById('tc-name').textContent=t.name;
+  document.getElementById('tc-cash').textContent=S.fmt(t.cash);
+  document.getElementById('dice').textContent='🎲';
+  document.getElementById('dice-hint').textContent='Tap the dice to roll';
+  document.getElementById('zone-result').style.display='none';
+  // clear zone highlights
+  ['zt1','zt2','zt3','zt4'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('landed');});
+  S.diceRolled=false;S.curZone=null;
+}
+
+function renderScores(){
+  const strip=document.getElementById('scores-strip');
+  if(!strip)return;
+  strip.innerHTML=S.teams.map((t,i)=>{
+    const active=i===S.curTeam;
+    return`<div class="ss-card" style="border-color:${active?TCOLORS[i]:''}">
+      <div class="ss-name" style="color:${TCOLORS[i]}">${t.name}</div>
+      <div class="ss-cash" style="color:${TCOLORS[i]}">${S.fmt(t.cash)}</div>
+      <div class="ss-correct">${t.correct} correct${active?' ← turn':''}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderLb(containerId){
+  const el=document.getElementById(containerId);if(!el)return;
+  const ranked=S.ranked();
+  const medals=['🥇','🥈','🥉','4️⃣'];
+  const rkCls=['r1','r2','r3',''];
+  const maxCash=ranked[0]?ranked[0].cash:1;
+  el.innerHTML=ranked.map((t,rank)=>{
+    const pct=Math.round((t.cash/maxCash)*100);
+    return`<div class="lb-card ${rkCls[rank]}">
+      <div class="lb-rank">${medals[rank]}</div>
+      <div class="lb-av" style="background:${TBGS[t.i]};color:${TCOLORS[t.i]}">${TLBLS[t.i]}</div>
+      <div class="lb-info">
+        <div class="lb-name" style="color:${TCOLORS[t.i]}">${t.name}</div>
+        <div class="lb-stats">✅ ${t.correct} correct · 💪 ${t.survival}% survival · 🤝 ${t.teamwork}%</div>
+      </div>
+      <div class="lb-cash" style="color:${TCOLORS[t.i]}">${S.fmt(t.cash)}</div>
+      <div class="lb-bar" style="width:${pct}%;background:${TCOLORS[t.i]};opacity:.5"></div>
+    </div>`;
+  }).join('');
+}
+
+/* ═══════════════════════════════════════════════
+   DICE ROLL
+═══════════════════════════════════════════════ */
+function rollDice(){
+  if(S.diceRolled){toast('Already rolled! Draw a question or use a card.');return;}
+  const dice=document.getElementById('dice');
+  dice.classList.add('rolling');
+  const faces=['⚀','⚁','⚂','⚃','⚄','⚅'];
+  let ticks=0;
+  const iv=setInterval(()=>{
+    dice.textContent=faces[Math.floor(Math.random()*6)];
+    ticks++;
+    if(ticks>=14){
+      clearInterval(iv);dice.classList.remove('rolling');
+      const roll=Math.floor(Math.random()*6)+1;
+      const zoneIdx=(roll-1)%4;
+      S.curZone=zoneIdx;S.diceRolled=true;
+      dice.textContent=['⚀','⚁','⚂','⚃','⚄','⚅'][roll-1];
+      document.getElementById('dice-hint').textContent='Rolled '+roll+'!';
+
+      // highlight zone tile
+      ['zt1','zt2','zt3','zt4'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('landed');});
+      const ztEl=document.getElementById('zt'+(zoneIdx+1));
+      if(ztEl){ztEl.classList.add('landed');setTimeout(()=>ztEl.classList.remove('landed'),1500);}
+
+      // show zone badge
+      const zrBadge=document.getElementById('zr-badge');
+      const z=ZONES[zoneIdx];
+      const bCls=['zr-z1','zr-z2','zr-z3','zr-z4'][zoneIdx];
+      zrBadge.innerHTML=`<div class="zr-badge ${bCls}">${z.icon} ${z.name}</div>`;
+
+      // Auto-trigger special card on roll 6 (crisis) or roll 1 (power-up)
+      if(roll===6){
+        setTimeout(()=>{
+          toast('🎲 Rolled 6 — Crisis Card triggered!',2000);
+          setTimeout(()=>autoDrawCard('crisis','Dice rolled 6 automatically triggers a Crisis Card for '+S.team.name+'.'),1200);
+        },400);
+        // hide the "Draw Question" button — card handles next turn
+        document.getElementById('zone-result').style.display='none';
+      } else if(roll===1){
+        setTimeout(()=>{
+          toast('🎲 Rolled 1 — Power-Up triggered!',2000);
+          setTimeout(()=>autoDrawCard('power','Dice rolled 1 automatically triggers a Power-Up Card for '+S.team.name+'.'),1200);
+        },400);
+        document.getElementById('zone-result').style.display='none';
+      } else {
+        document.getElementById('zone-result').style.display='block';
+      }
+    }
+  },55);
+}
+
+/* ═══════════════════════════════════════════════
+   DRAW QUESTION
+═══════════════════════════════════════════════ */
+function drawQuestion(){
+  const zoneId=(S.curZone??0)+1;
+  const pool=S.qs(zoneId);
+  if(!pool.length){toast('No questions for this zone!');return;}
+  const q=S.rand(pool);
+  S.curQ=q;
+  const z=ZONES[S.curZone??0];
+  const zbEl=document.getElementById('q-zbadge');
+  zbEl.textContent=z.icon+' '+z.short;
+  zbEl.className='qz-badge qz'+(S.curZone+1);
+  const ltag=document.getElementById('q-ltag');
+  ltag.textContent=q.level;
+  ltag.className='q-ltag '+q.level.toLowerCase();
+  const mul=S.techDouble[S.curTeam]?2:1;
+  const reward=q.reward*mul;
+  document.getElementById('q-reward').textContent=
+    '✅ +'+S.fmt(reward)+'  ❌ –'+S.fmt(Math.round(reward*.5));
+  document.getElementById('q-text').textContent=q.q;
+  const opts=document.getElementById('q-opts');
+  opts.innerHTML=q.opts.map((o,i)=>`
+    <button class="opt-btn" onclick="answerQ(${i})">
+      <span class="opt-letter">${String.fromCharCode(65+i)}</span>
+      <span>${o}</span>
+    </button>`).join('');
+  document.getElementById('q-fb').style.display='none';
+  startQTimer();
+  goTo('screen-question');
+}
+
+/* ═══════════════════════════════════════════════
+   QUESTION TIMER
+═══════════════════════════════════════════════ */
+function startQTimer(){
+  clearInterval(S.qTimer);
+  S.qTimeLeft=30;
+  updQTimer(30,30);
+  S.qTimer=setInterval(()=>{
+    S.qTimeLeft--;
+    updQTimer(S.qTimeLeft,30);
+    if(S.qTimeLeft<=0){clearInterval(S.qTimer);answerQ(-1);}
+  },1000);
+}
+
+function updQTimer(t,total){
+  const el=document.getElementById('q-timer');const fill=document.getElementById('q-tfill');
+  if(!el||!fill)return;
+  el.textContent=t;
+  fill.style.width=((t/total)*100)+'%';
+  el.classList.remove('warn','danger');
+  if(t<=5){el.classList.add('danger');fill.style.background='#EF4444';}
+  else if(t<=10){el.classList.add('warn');fill.style.background='#F59E0B';}
+  else{fill.style.background='#3B82F6';}
+}
+
+/* ═══════════════════════════════════════════════
+   ANSWER QUESTION
+═══════════════════════════════════════════════ */
+function answerQ(idx){
+  clearInterval(S.qTimer);
+  document.querySelectorAll('.opt-btn').forEach(b=>b.disabled=true);
+  const q=S.curQ;const team=S.team;const ti=S.curTeam;
+  const mul=S.techDouble[ti]?2:1;
+  const reward=q.reward*mul;
+  const penalty=Math.round(reward*.5);
+  S.techDouble[ti]=false;
+  S.totAnswered[ti]++;
+  const correct=idx===q.ans;
+  const timeout=idx===-1;
+  // highlight options
+  document.querySelectorAll('.opt-btn').forEach((btn,i)=>{
+    if(i===q.ans)btn.classList.add('correct');
+    else if(i===idx)btn.classList.add('wrong');
+  });
+  const fb=document.getElementById('q-fb');
+  const icon=document.getElementById('qf-icon');
+  const title=document.getElementById('qf-title');
+  const desc=document.getElementById('qf-desc');
+  const correctEl=document.getElementById('qf-correct');
+  if(correct){
+    S.totCorrect[ti]++;team.cash+=reward;team.correct++;
+    icon.textContent='🎉';
+    title.textContent='Correct! +'+S.fmt(reward);
+    title.style.color='#10B981';
+    desc.textContent=q.exp||'Well done!';
+    correctEl.textContent='';
+    showCashFloat(reward);
+  } else {
+    const avoid=S.avoidPenalty[ti];S.avoidPenalty[ti]=false;
+    if(avoid){
+      icon.textContent='🛡️';
+      title.textContent=(timeout?'Time\'s up!':'Wrong!')+' Penalty avoided!';
+      title.style.color='#F59E0B';
+      desc.textContent='"Good Financial Planning" power-up protected you!';
+    } else {
+      team.cash=Math.max(0,team.cash-penalty);
+      icon.textContent=timeout?'⏰':'❌';
+      title.textContent=(timeout?'Time\'s up! ':'Wrong! ')+'–'+S.fmt(penalty);
+      title.style.color='#EF4444';
+      desc.textContent=q.exp||'';
+      showCashFloat(-penalty);
+    }
+    correctEl.textContent='Correct answer: '+q.opts[q.ans];
+  }
+  // Update tc-cash in background
+  document.getElementById('tc-cash').textContent=S.fmt(team.cash);
+  fb.style.display='block';
+}
+
+/* ═══════════════════════════════════════════════
+   NEXT TURN
+═══════════════════════════════════════════════ */
+function nextTurn(){
+  S.curTeam=(S.curTeam+1)%4;
+  S.diceRolled=false;S.curZone=null;
+  renderTurnCard();renderScores();
+  goTo('screen-board');
+}
+
+/* ═══════════════════════════════════════════════
+   CARD DECK SYSTEM
+   Two real shuffled decks (like a board game).
+   Cards drawn in ORDER from the shuffled deck.
+   Deck auto-reshuffles when empty.
+   Dice roll of 6 → auto crisis card for current team.
+   Dice roll of 1 → auto power-up for current team.
+   Players can also tap deck buttons to draw manually.
+   Face-down card shown first → tap to flip & reveal.
+═══════════════════════════════════════════════ */
+
+function shuffleDeck(arr){
+  const d=[...arr];
+  for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]];}
+  return d;
+}
+
+function initDecks(){
+  S.crisisDeck=shuffleDeck(CRISIS_CARDS);
+  S.powerDeck=shuffleDeck(POWER_CARDS);
+  S.crisisIdx=0; S.powerIdx=0;
+  updateDeckCounts();
+}
+
+function updateDeckCounts(){
+  const crEl=document.getElementById('crisis-count');
+  const pwEl=document.getElementById('power-count');
+  const crLeft=S.crisisDeck.length-S.crisisIdx;
+  const pwLeft=S.powerDeck.length-S.powerIdx;
+  if(crEl) crEl.textContent=crLeft+' card'+(crLeft!==1?'s':'')+' left';
+  if(pwEl) pwEl.textContent=pwLeft+' card'+(pwLeft!==1?'s':'')+' left';
+}
+
+function peekNextCard(type){
+  /* returns card without advancing index – for display */
+  if(type==='crisis'){
+    if(S.crisisIdx>=S.crisisDeck.length){S.crisisDeck=shuffleDeck(CRISIS_CARDS);S.crisisIdx=0;}
+    return S.crisisDeck[S.crisisIdx];
+  } else {
+    if(S.powerIdx>=S.powerDeck.length){S.powerDeck=shuffleDeck(POWER_CARDS);S.powerIdx=0;}
+    return S.powerDeck[S.powerIdx];
+  }
+}
+
+function consumeCard(type){
+  if(type==='crisis'){
+    if(S.crisisIdx>=S.crisisDeck.length){S.crisisDeck=shuffleDeck(CRISIS_CARDS);S.crisisIdx=0;toast('♻️ Crisis deck reshuffled!',1800);}
+    const c=S.crisisDeck[S.crisisIdx++];
+    updateDeckCounts(); return c;
+  } else {
+    if(S.powerIdx>=S.powerDeck.length){S.powerDeck=shuffleDeck(POWER_CARDS);S.powerIdx=0;toast('♻️ Power-Up deck reshuffled!',1800);}
+    const c=S.powerDeck[S.powerIdx++];
+    updateDeckCounts(); return c;
+  }
+}
+
+/* Called when player taps a deck button */
+function manualDrawCard(type){
+  const card=consumeCard(type);
+  S.pendingCard=card; S.pendingCardType=type;
+  const reason=type==='crisis'
+    ? S.team.name+' chose to draw a Crisis Card.'
+    : S.team.name+' chose to draw a Power-Up Card.';
+  showCardOverlay(card,type,'manual',reason);
+}
+
+/* Called automatically by dice (roll=6→crisis, roll=1→power-up) */
+function autoDrawCard(type,reason){
+  const card=consumeCard(type);
+  S.pendingCard=card; S.pendingCardType=type;
+  showCardOverlay(card,type,'auto',reason);
+}
+
+/* Show overlay: face-down first, tap to flip */
+function showCardOverlay(card,type,trigger,reason){
+  const isCrisis=type==='crisis';
+  const overlay=document.getElementById('card-overlay');
+  const facedown=document.getElementById('card-facedown');
+  const revealed=document.getElementById('cdo-card');
+  const triggered=document.getElementById('cdo-triggered');
+
+  facedown.style.display='block';
+  revealed.style.display='none';
+  triggered.style.display='none';
+  facedown.style.transform='';facedown.style.opacity='';facedown.style.transition='';
+
+  facedown.style.borderColor=isCrisis?'rgba(239,68,68,.4)':'rgba(16,185,129,.4)';
+  facedown.style.background=isCrisis?'rgba(239,68,68,.07)':'rgba(16,185,129,.07)';
+  document.getElementById('cfd-front').textContent=isCrisis?'⚡':'⭐';
+  document.getElementById('cfd-label').textContent=isCrisis?'CRISIS CARD':'POWER-UP CARD';
+  let sub=facedown.querySelector('.cfd-sub');
+  if(!sub){sub=document.createElement('p');sub.className='cfd-sub';facedown.querySelector('.cfd-inner').appendChild(sub);}
+  sub.textContent='👆 Tap card to flip & reveal';
+
+  /* pre-fill revealed content */
+  revealed.className='cdo-card '+(isCrisis?'crisis':'power');
+  document.getElementById('cdo-type').className='cdo-type '+(isCrisis?'crisis':'power');
+  document.getElementById('cdo-type').textContent=isCrisis?'⚡ CRISIS CARD':'⭐ POWER-UP CARD';
+  document.getElementById('cdo-icon').textContent=card.icon;
+  document.getElementById('cdo-title').className='cdo-title '+(isCrisis?'crisis':'power');
+  document.getElementById('cdo-title').textContent=card.title;
+  document.getElementById('cdo-desc').textContent=card.desc;
+  document.getElementById('cdo-eff').className='cdo-eff '+(isCrisis?'crisis':'power');
+  const teamCopy=Object.assign({},S.team);
+  const fakeState={curTeam:S.curTeam,avoidPenalty:[...S.avoidPenalty],techDouble:[...S.techDouble]};
+  let prev='';
+  try{ prev=card.eff(teamCopy,fakeState); }catch(e){ prev='Effect will be applied'; }
+  document.getElementById('cdo-eff').textContent=prev;
+  document.getElementById('cdo-team').textContent='Affects: '+S.team.name;
+
+  /* trigger reason text */
+  const trigEl=document.getElementById('cdo-trigger-txt');
+  trigEl.innerHTML=trigger==='auto'
+    ? '<strong style="color:'+(isCrisis?'#EF4444':'#10B981')+'">'+(isCrisis?'⚡ Auto-triggered by dice roll!':'⭐ Auto-triggered by dice roll!')+'</strong><br><span style="font-size:12px;color:var(--txt3)">'+reason+'</span>'
+    : '<span style="color:var(--txt2)">'+reason+'</span>';
+
+  facedown.onclick=()=>flipCard();
+  overlay.style.display='flex';
+}
+
+function flipCard(){
+  const facedown=document.getElementById('card-facedown');
+  const revealed=document.getElementById('cdo-card');
+  const triggered=document.getElementById('cdo-triggered');
+  facedown.style.transition='transform .28s ease,opacity .28s ease';
+  facedown.style.transform='rotateY(90deg) scale(.8)';
+  facedown.style.opacity='0';
+  setTimeout(()=>{
+    facedown.style.display='none';
+    revealed.style.display='block';
+    revealed.style.animation='cardFlip .45s cubic-bezier(.34,1.56,.64,1)';
+    triggered.style.display='block';
+  },280);
+}
+
+function dismissOverlay(){
+  document.getElementById('card-overlay').style.display='none';
+  S.pendingCard=null;S.pendingCardType=null;
+}
+
+function applyCard(){
+  if(!S.pendingCard){dismissOverlay();return;}
+  const cashBefore=S.team.cash;
+  S.pendingCard.eff(S.team,S);
+  const delta=S.team.cash-cashBefore;
+  if(delta!==0)showCashFloat(delta);
+  S.pendingCard=null;S.pendingCardType=null;
+  document.getElementById('card-overlay').style.display='none';
+  renderScores();
+  nextTurn();
+}
+
+function drawCard(type){ manualDrawCard(type); }
+
+/* ═══════════════════════════════════════════════
+   CASH FLOAT ANIMATION
+═══════════════════════════════════════════════ */
+function showCashFloat(amount){
+  const el=document.createElement('div');
+  el.className='cash-float '+(amount>=0?'up':'down');
+  el.textContent=(amount>=0?'+':'')+S.fmt(amount);
+  const ref=document.getElementById('tc-cash');
+  const rect=ref?ref.getBoundingClientRect():{top:200,left:160};
+  el.style.top=rect.top+'px';el.style.left=rect.left+'px';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),1400);
+}
+
+/* ═══════════════════════════════════════════════
+   END GAME
+═══════════════════════════════════════════════ */
+function endGame(){
+  clearInterval(S.gameTimer);clearInterval(S.qTimer);
+  const ranked=S.ranked();
+  const winner=ranked[0];const i=winner.i;
+  const wbAv=document.getElementById('wb-av');
+  wbAv.textContent=TLBLS[i];wbAv.style.background=TBGS[i];wbAv.style.color=TCOLORS[i];
+  document.getElementById('wb-name').textContent=winner.name;
+  document.getElementById('wb-name').style.color=TCOLORS[i];
+  document.getElementById('wb-cash').textContent=S.fmt(winner.cash);
+  renderLb('final-lb');
+  // end stats
+  const totC=S.totCorrect.reduce((a,b)=>a+b,0);
+  const totA=S.totAnswered.reduce((a,b)=>a+b,0);
+  const avgC=Math.round(S.teams.reduce((a,t)=>a+t.cash,0)/S.teams.length);
+  document.getElementById('end-stats').innerHTML=`
+    <div class="es-card"><div class="es-val" style="color:#10B981">${totC}</div><div class="es-lbl">Correct answers</div></div>
+    <div class="es-card"><div class="es-val" style="color:#3B82F6">${totA}</div><div class="es-lbl">Questions attempted</div></div>
+    <div class="es-card"><div class="es-val" style="color:#F59E0B">${S.cfg.maxRounds}</div><div class="es-lbl">Rounds played</div></div>
+    <div class="es-card"><div class="es-val" style="color:#8B5CF6">${S.fmt(avgC)}</div><div class="es-lbl">Average cash</div></div>`;
+  launchConfetti();
+  goTo('screen-end');
+}
+
+function restartGame(){
+  clearInterval(S.gameTimer);clearInterval(S.qTimer);
+  S.teams.forEach(t=>{t.cash=5000;t.correct=0;t.survival=100;t.teamwork=80;});
+  S.curTeam=0;S.round=1;S.timeLeft=S.cfg.roundDuration;
+  S.diceRolled=false;S.curZone=null;
+  S.avoidPenalty=[false,false,false,false];S.techDouble=[false,false,false,false];
+  S.totAnswered=[0,0,0,0];S.totCorrect=[0,0,0,0];
+  S.pendingCard=null;S.pendingCardType=null;
+  /* Update localStorage with reset teams */
+  try{
+    const existing=localStorage.getItem('bq_room_'+S.cfg.roomCode);
+    if(existing){
+      const parsed=JSON.parse(existing);
+      parsed.teams=S.teams;
+      localStorage.setItem('bq_room_'+S.cfg.roomCode,JSON.stringify(parsed));
+    }
+  }catch(e){}
+  initDecks();
+  goTo('screen-lobby');
+  const pl=document.getElementById('lobby-players');
+  pl.innerHTML=S.teams.map((t,i)=>`
+    <div class="lpc">
+      <div class="lpc-av" style="background:${TBGS[i]};color:${TCOLORS[i]}">${TLBLS[i]}</div>
+      <div><div class="lpc-name">${t.name}</div><div class="lpc-status">✓ Ready</div></div>
+      <div class="lpc-cash">${S.fmt(t.cash)}</div>
+    </div>`).join('');
+}
+
+/* ═══════════════════════════════════════════════
+   CONFETTI
+═══════════════════════════════════════════════ */
+function launchConfetti(){
+  const box=document.getElementById('conf-box');if(!box)return;
+  box.innerHTML='';
+  const cols=['#3B82F6','#10B981','#F59E0B','#EC4899','#8B5CF6','#EF4444'];
+  for(let i=0;i<60;i++){
+    const p=document.createElement('div');p.className='cp';
+    const sz=6+Math.random()*8;
+    Object.assign(p.style,{
+      left:Math.random()*100+'%',top:'-10px',width:sz+'px',height:sz+'px',
+      background:cols[Math.floor(Math.random()*cols.length)],
+      borderRadius:Math.random()>.5?'50%':'2px',
+      animation:`confFall ${1.5+Math.random()*2}s ease ${Math.random()}s forwards`
+    });
+    box.appendChild(p);
+  }
+  setTimeout(()=>{if(box)box.innerHTML='';},4500);
+}
+
+/* ═══════════════════════════════════════════════
+   HOST LOGIN — PIN PROTECTED
+   Default PIN: 1234 (lecturer can change below)
+   Students only see "Join a Game" on home screen.
+   Lecturer taps hidden "Lecturer login" link.
+═══════════════════════════════════════════════ */
+const HOST_PIN = '1234'; /* ← Change this PIN */
+
+function showHostLogin(){
+  const modal = document.getElementById('host-login-modal');
+  modal.style.display = 'flex';
+  const input = document.getElementById('host-pin-input');
+  document.getElementById('host-pin-err').textContent = '';
+  if(input){ input.value=''; setTimeout(()=>input.focus(),100); }
+}
+
+function closeHostLogin(){
+  document.getElementById('host-login-modal').style.display = 'none';
+}
+
+function checkHostPin(){
+  const input = document.getElementById('host-pin-input');
+  const err   = document.getElementById('host-pin-err');
+  const pin   = input ? input.value.trim() : '';
+  if(pin === HOST_PIN){
+    closeHostLogin();
+    goTo('screen-setup');
+  } else {
+    err.textContent = '❌ Wrong PIN. Ask your lecturer.';
+    if(input){ input.value=''; input.focus(); }
+  }
+}
+
+window.addEventListener('load', checkURLForRoomCode);
+</script>
+</body>
+</html>
